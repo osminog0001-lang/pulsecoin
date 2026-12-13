@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BTC-Sim Online</title>
-<script src="https://unpkg.com"></script>
 <style>
   body{background:#0b0e14;color:#f0f4f8;font-family:sans-serif;padding:12px;max-width:500px;margin:auto}
   .card{background:#151a24;border-radius:12px;padding:12px;margin-bottom:10px}
@@ -11,11 +10,11 @@
   canvas{width:100%;height:180px;display:block}
   button{flex:1;padding:12px;border:0;border-radius:8px;font-weight:700;color:#fff;cursor:pointer}
   .buy{background:#00c853}.sell{background:#ff3d00}.mine{background:#f7931a;color:#000;width:100%;margin-top:8px}
-  .feed{max-height:90px;overflow-y:auto;font-size:12px;color:#8a94a6}
+  .feed{max-height:110px;overflow-y:auto;font-size:12px;color:#8a94a6}
 </style>
 </head>
 <body>
-<div id="st" style="font-size:12px;margin-bottom:6px">🟡 Инициализация...</div>
+<div id="st" style="font-size:12px;margin-bottom:6px">🟡 Подключение к рынку...</div>
 <div class="card row">
   <div><small>КУРС (ONLINE)</small><h2 id="pr">10.00 PTS</h2></div>
   <div style="text-align:right"><small>Страх/Жадность: <b id="fg">50</b></small><br><small>Добыто: <b id="mn">0</b>/11000</small></div>
@@ -26,87 +25,100 @@
     <span>Очки: <b id="pts">1000</b></span><span>Монеты: <b id="cns">0</b></span><span>Итого: <b id="net">1000</b></span>
   </div>
   <div class="row">
-    <button class="buy" onclick="trade(1)">Купить 50%</button>
-    <button class="sell" onclick="trade(-1)">Продать 50%</button>
+    <button class="buy" id="b1">Купить 50%</button>
+    <button class="sell" id="b2">Продать 50%</button>
   </div>
-  <button class="mine" id="mb" onclick="mine()">⛏ Майнить (<span id="rw">10</span>)</button>
+  <button class="mine" id="mb">⛏ Майнить (<span id="rw">10</span>)</button>
 </div>
 <div class="card feed" id="fd"></div>
 
 <script>
-const URL='https://supabase.co';
-const KEY='ВСТАВЬ_КЛЮЧ_eyJ_СЮДА';
+const URL = 'https://luzyyqipxntcgbzkdefk' + '.supabase.co/rest/v1/market?id=eq.1';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1enl5cWlweG50Y2diemtkZWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MDM5NTcsImV4cCI6MjA4MTM3OTk1N30.tBHuq0y4Jdhd1CY_UV6Wf7trqowSdkKDB4dEIRBLOQ0';
+const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
 
-const st=document.getElementById('st');
-if(!window.supabase){st.textContent='🔴 Библиотека Supabase не загрузилась (проверь сеть)';throw 0;}
-const sb=window.supabase.createClient(URL,KEY);
+const st = document.getElementById('st');
+let u = JSON.parse(localStorage.getItem('u_v2')) || {n:'User_'+Math.floor(Math.random()*999),p:1000,c:0,t:0};
+let m = {p_pts:100000,p_coins:10000,mined:0,fg:50,feed:[],candles:[]};
+const save = () => localStorage.setItem('u_v2', JSON.stringify(u));
+const price = () => m.p_pts / m.p_coins;
+const reward = () => 10 / Math.pow(2, Math.floor(m.mined / 1000));
 
-let u=JSON.parse(localStorage.getItem('u_v2'))||{n:'User_'+Math.floor(Math.random()*999),p:1000,c:0,t:0};
-let m={p_pts:100000,p_coins:10000,mined:0,fg:50,feed:[],candles:[]};
-const save=()=>localStorage.setItem('u_v2',JSON.stringify(u));
-const price=()=>m.p_pts/m.p_coins;
-const reward=()=>10/Math.pow(2,Math.floor(m.mined/1000));
-
-async function trade(dir){
-  const k=m.p_pts*m.p_coins, t=new Date().toLocaleTimeString().slice(0,5);
-  let np=m.p_pts, nc=m.p_coins, txt='';
-  if(dir>0){
-    const d=u.p*0.5; if(d<1)return;
-    np+=d; nc=k/np; const g=m.p_coins-nc; u.p-=d; u.c+=g;
-    txt=`${u.n} купил ${g.toFixed(2)} (${t})`;
-  }else{
-    const d=u.c*0.5; if(d<0.01)return;
-    nc+=d; np=k/nc; const g=m.p_pts-np; u.c-=d; u.p+=g;
-    txt=`${u.n} продал ${d.toFixed(2)} (${t})`;
+async function sync() {
+  try {
+    const res = await fetch(URL + '&select=*', { headers: HEADERS });
+    const data = await res.json();
+    if (data && data[0]) {
+      m = data[0];
+      st.textContent = '🟢 Онлайн (' + u.n + ')';
+      ui();
+    } else {
+      st.textContent = '🔴 Ошибка ответа БД';
+    }
+  } catch (e) {
+    st.textContent = '🔴 Нет связи: ' + e.message;
   }
-  save(); const p=np/nc, b=Math.floor(Date.now()/15000);
-  let cs=[...(m.candles||[])], l=cs[cs.length-1];
-  if(!l||l.id!==b){cs.push({id:b,o:p,h:p,l:p,c:p});if(cs.length>25)cs.shift();}
-  else{l.c=p;l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);}
-  await sb.from('market').update({
-    p_pts:np, p_coins:nc, fg:Math.max(0,Math.min(100,m.fg+dir*5)),
-    feed:[txt,...(m.feed||[])].slice(0,15), candles:cs
-  }).eq('id',1);
 }
 
-async function mine(){
-  if(Date.now()-u.t<4000||m.mined>=11000)return;
-  const r=Math.min(reward(),11000-m.mined); u.c+=r; u.t=Date.now(); save();
-  await sb.from('market').update({
-    mined:m.mined+r, feed:[`${u.n} намайнил ${r}`,...(m.feed||[])].slice(0,15)
-  }).eq('id',1);
+async function push(patch) {
+  const res = await fetch(URL, { method: 'PATCH', headers: HEADERS, body: JSON.stringify(patch) });
+  const data = await res.json();
+  if (data && data[0]) { m = data[0]; ui(); }
 }
 
-function ui(){
-  const p=price();
-  document.getElementById('pr').textContent=p.toFixed(2)+' PTS';
-  document.getElementById('fg').textContent=m.fg;
-  document.getElementById('mn').textContent=Math.floor(m.mined);
-  document.getElementById('rw').textContent=reward();
-  document.getElementById('pts').textContent=u.p.toFixed(1);
-  document.getElementById('cns').textContent=u.c.toFixed(2);
-  document.getElementById('net').textContent=(u.p+u.c*p).toFixed(1);
-  document.getElementById('fd').innerHTML=(m.feed||[]).map(x=>`<div>${x}</div>`).join('');
-  const c=document.getElementById('ch'),ctx=c.getContext('2d'),all=m.candles||[];
-  c.width=c.clientWidth*2;c.height=360;if(!all.length)return;
-  let mn=Math.min(...all.map(x=>x.l)),mx=Math.max(...all.map(x=>x.h));if(mx===mn){mx*=1.05;mn*=0.95;}
-  const w=(c.width-20)/25, y=v=>350-((v-mn)/(mx-mn))*340;
-  all.forEach((x,i)=>{
-    const cx=10+i*w+w/2; ctx.strokeStyle=ctx.fillStyle=x.c>=x.o?'#00c853':'#ff3d00';
-    ctx.beginPath();ctx.moveTo(cx,y(x.h));ctx.lineTo(cx,y(x.l));ctx.stroke();
-    ctx.fillRect(cx-w*.3,y(Math.max(x.o,x.c)),w*.6,Math.max(3,Math.abs(y(x.o)-y(x.c))));
+async function trade(dir) {
+  const k = m.p_pts * m.p_coins, t = new Date().toLocaleTimeString().slice(0,5);
+  let np = m.p_pts, nc = m.p_coins, txt = '';
+  if (dir > 0) {
+    const d = u.p * 0.5; if (d < 1) return;
+    np += d; nc = k / np; const g = m.p_coins - nc; u.p -= d; u.c += g;
+    txt = `${u.n} купил ${g.toFixed(2)} (${t})`;
+  } else {
+    const d = u.c * 0.5; if (d < 0.01) return;
+    nc += d; np = k / nc; const g = m.p_pts - np; u.c -= d; u.p += g;
+    txt = `${u.n} продал ${d.toFixed(2)} (${t})`;
+  }
+  save(); const p = np / nc, b = Math.floor(Date.now() / 15000);
+  let cs = [...(m.candles || [])], l = cs[cs.length - 1];
+  if (!l || l.id !== b) { cs.push({id:b,o:p,h:p,l:p,c:p}); if (cs.length > 25) cs.shift(); }
+  else { l.c = p; l.h = Math.max(l.h, p); l.l = Math.min(l.l, p); }
+  await push({ p_pts:np, p_coins:nc, fg:Math.max(0, Math.min(100, m.fg + dir * 5)), feed:[txt, ...(m.feed || [])].slice(0, 15), candles:cs });
+}
+
+async function mine() {
+  if (Date.now() - u.t < 4000 || m.mined >= 11000) return;
+  const r = Math.min(reward(), 11000 - m.mined); u.c += r; u.t = Date.now(); save();
+  await push({ mined:m.mined + r, feed:[`${u.n} намайнил ${r}`, ...(m.feed || [])].slice(0, 15) });
+}
+
+document.getElementById('b1').onclick = () => trade(1);
+document.getElementById('b2').onclick = () => trade(-1);
+document.getElementById('mb').onclick = mine;
+
+function ui() {
+  const p = price();
+  document.getElementById('pr').textContent = p.toFixed(2) + ' PTS';
+  document.getElementById('fg').textContent = m.fg;
+  document.getElementById('mn').textContent = Math.floor(m.mined);
+  document.getElementById('rw').textContent = reward();
+  document.getElementById('pts').textContent = u.p.toFixed(1);
+  document.getElementById('cns').textContent = u.c.toFixed(2);
+  document.getElementById('net').textContent = (u.p + u.c * p).toFixed(1);
+  document.getElementById('fd').innerHTML = (m.feed || []).map(x => `<div>${x}</div>`).join('');
+  const c = document.getElementById('ch'), ctx = c.getContext('2d'), all = m.candles || [];
+  c.width = c.clientWidth * 2; c.height = 360; if (!all.length) return;
+  let mn = Math.min(...all.map(x => x.l)), mx = Math.max(...all.map(x => x.h));
+  if (mx === mn) { mx *= 1.05; mn *= 0.95; }
+  const w = (c.width - 20) / 25, y = v => 350 - ((v - mn) / (mx - mn)) * 340;
+  all.forEach((x, i) => {
+    const cx = 10 + i * w + w / 2; ctx.strokeStyle = ctx.fillStyle = x.c >= x.o ? '#00c853' : '#ff3d00';
+    ctx.beginPath(); ctx.moveTo(cx, y(x.h)); ctx.lineTo(cx, y(x.l)); ctx.stroke();
+    ctx.fillRect(cx - w * .3, y(Math.max(x.o, x.c)), w * .6, Math.max(3, Math.abs(y(x.o) - y(x.c))));
   });
 }
 
-(async()=>{
-  try{
-    st.textContent='🟡 Запрос к базе...';
-    const {data,error}=await sb.from('market').select('*').eq('id',1).single();
-    if(error){st.textContent='🔴 Ошибка БД: '+error.message;return;}
-    if(data){m=data;st.textContent='🟢 Онлайн ('+u.n+')';ui();}
-    sb.channel('m').on('postgres_changes',{event:'UPDATE',schema:'public',table:'market',filter:'id=eq.1'},p=>{m=p.new;ui();}).subscribe();
-  }catch(e){st.textContent='🔴 Сбой: '+e.message;}
-})();
+sync();
+setInterval(sync, 2500);
 </script>
 </body>
 </html>
