@@ -1,256 +1,118 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BTC-Sim: Живой рынок</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PulseMarket Online</title>
 <style>
-  :root{--bg:#0b0e14;--card:#151a24;--text:#f0f4f8;--muted:#8a94a6;--green:#00c853;--red:#ff3d00;--accent:#f7931a;}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;}
-  body{background:var(--bg);color:var(--text);padding:12px;max-width:600px;margin:0 auto;}
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-  .price{font-size:28px;font-weight:800;}
-  .badge{padding:4px 8px;border-radius:6px;font-weight:700;font-size:13px;}
-  .up{background:rgba(0,200,83,.15);color:var(--green);}
-  .down{background:rgba(255,61,0,.15);color:var(--red);}
-  .news{background:var(--card);padding:8px 12px;border-radius:8px;font-size:13px;color:var(--accent);margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .card{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;}
-  canvas{width:100%;height:210px;display:block;}
-  .row{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;}
-  .stat{flex:1;background:rgba(255,255,255,.03);padding:8px;border-radius:8px;}
-  .stat span{display:block;font-size:11px;color:var(--muted);}
-  .stat b{font-size:16px;}
-  .bar-bg{height:6px;background:#252c3a;border-radius:3px;overflow:hidden;margin-top:6px;}
-  .bar-fill{height:100%;background:var(--accent);transition:width .3s;}
-  .btns{display:flex;gap:8px;margin-top:8px;}
-  button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;color:#fff;}
-  button:active{transform:scale(.97);}
-  button:disabled{opacity:.4;}
-  .b-buy{background:var(--green);}
-  .b-sell{background:var(--red);}
-  .b-mine{background:var(--accent);color:#000;}
-  .pcts{display:flex;gap:6px;margin-bottom:8px;}
-  .pct{flex:1;background:#222938;color:var(--text);padding:6px;font-size:12px;border-radius:6px;}
-  .feed{max-height:110px;overflow-y:auto;font-size:12px;color:var(--muted);}
-  .feed div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;}
-  .foot{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;}
-  .reset{background:none;border:1px solid #333;color:var(--muted);padding:4px 8px;font-size:11px;flex:0;}
+  :root{--bg:#0b0e14;--c:#151a24;--t:#f0f4f8;--m:#8a94a6;--g:#00c853;--r:#ff3d00;--a:#f7931a}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+  body{background:var(--bg);color:var(--t);padding:10px;max-width:600px;margin:auto}
+  .row{display:flex;justify-content:space-between;gap:4px;margin-bottom:8px;align-items:center}
+  .price{font-size:24px;font-weight:800}.badge{padding:3px 7px;border-radius:6px;font-weight:700;font-size:12px}
+  .up{background:rgba(0,200,83,.15);color:var(--g)}.down{background:rgba(255,61,0,.15);color:var(--r)}
+  .card{background:var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
+  button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:700;cursor:pointer;color:#fff}
+  button:disabled{opacity:.4}.tf,.pct,.cb,.tl{background:#222938;color:var(--m);padding:6px 2px;font-size:11px}
+  .tf.active,.cb.active,.tl.on{background:var(--a);color:#000}.pct{color:var(--t)}
+  .b-buy{background:var(--g)}.b-sell{background:var(--r)}.b-mine{background:var(--a);color:#000}
+  canvas{width:100%;height:190px;display:block;touch-action:none}
+  .stat{flex:1;background:rgba(255,255,255,.03);padding:7px;border-radius:8px}
+  .stat span{display:block;font-size:10px;color:var(--m)}.stat b{font-size:14px}
+  .feed{max-height:80px;overflow-y:auto;font-size:11px;color:var(--m)}
+  .feed div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between}
+  .sm{background:#222938;color:var(--t);padding:2px 7px;font-size:11px;border-radius:6px;flex:0}
 </style>
 </head>
 <body>
-
-<div class="top">
-  <div>
-    <div style="font-size:12px;color:var(--muted)">КУРС МОНЕТЫ (AMM x·y=k)</div>
-    <div class="price"><span id="price">10.00</span> <span style="font-size:14px;color:var(--muted)">PTS</span></div>
-  </div>
+<div class="row" style="font-size:11px"><span id="st">🟡 Синхронизация...</span><span id="uid" style="color:var(--m)"></span></div>
+<div class="row">
+  <button class="cb active" onclick="setC('PULSE',this)">⚡ PULSE</button>
+  <button class="cb" onclick="setC('NOVA',this)">💠 NOVA</button>
+  <button class="cb" onclick="setC('DOGEZ',this)">🚀 DOGEZ</button>
+</div>
+<div class="row">
+  <div><small style="color:var(--m)" id="cnm">PULSE • Главный актив</small><div class="price"><span id="pr">10.00</span> <small style="font-size:12px;color:var(--m)">PTS</small></div></div>
   <div style="text-align:right">
     <div id="chg" class="badge up">+0.0%</div>
-    <div style="font-size:12px;color:var(--muted);margin-top:4px">Страх/Жадность: <b id="fg" style="color:#fff">50</b></div>
+    <small style="color:var(--m);display:block;margin-top:3px">Д<b id="dy" style="color:#fff">1</b> • DOM <b id="dm" style="color:var(--a)">62.5%</b> • Альт <b id="ai" style="color:#fff">50</b> • RSI <b id="rsi" style="color:#fff">50</b></small>
   </div>
 </div>
-
-<div class="news" id="news">📰 Рынок открыт! Лимит эмиссии: 21 000 монет.</div>
-
-<div class="card">
-  <canvas id="chart"></canvas>
-</div>
-
 <div class="card">
   <div class="row">
-    <div class="stat"><span>Твои очки (PTS)</span><b id="pts">1000.00</b></div>
-    <div class="stat"><span>Твои монеты</span><b id="coins">0.000</b></div>
-    <div class="stat"><span>Общий капитал</span><b id="net" style="color:var(--accent)">1000.00</b></div>
+    <button class="tf active" onclick="setTF(6e4,this)">1м</button>
+    <button class="tf" onclick="setTF(9e5,this)">15м</button>
+    <button class="tf" onclick="setTF(144e5,this)">4ч</button>
+    <button class="tf" onclick="setTF(864e5,this)">1д</button>
+    <button class="tf" onclick="setTF(6048e5,this)">1н</button>
+    <button class="tf" onclick="setTF(2592e6,this)">1мес</button>
+    <button class="tf" onclick="setTF(0,this)">Всё</button>
   </div>
-  <div class="pcts">
-    <button class="pct" onclick="setPct(0.25)">25%</button>
-    <button class="pct" onclick="setPct(0.50)">50%</button>
-    <button class="pct" onclick="setPct(1.00)">100%</button>
+  <div class="row">
+    <button class="tl on" onclick="tog('ema',this)">📉 EMA</button>
+    <button class="tl on" onclick="tog('lvl',this)">📏 Уровни</button>
+    <button class="tl" onclick="togDrw(this)">✏️ Линия</button>
+    <button class="sm" onclick="lines=[];dr()">Стереть</button>
   </div>
-  <div style="font-size:12px;color:var(--muted);text-align:center">Доля сделки: <b id="pctLbl" style="color:#fff">50%</b> от баланса</div>
-  <div class="btns">
-    <button class="b-buy" onclick="buy()">Купить</button>
-    <button class="b-sell" onclick="sell()">Продать</button>
-  </div>
+  <canvas id="ch"></canvas>
 </div>
-
 <div class="card">
-  <div style="display:flex;justify-content:space-between;font-size:12px">
-    <span>Добыто: <b id="mined">0</b> / 11 000</span>
-    <span>Награда: <b id="rew" style="color:var(--accent)">10</b> монет</span>
+  <div class="row">
+    <div class="stat"><span>Очки</span><b id="pts">1000.0</b></div>
+    <div class="stat"><span id="lblC">Монет PULSE</span><b id="cns">0.00</b></div>
+    <div class="stat"><span>Портфель</span><b id="net" style="color:var(--a)">1000.0</b></div>
   </div>
-  <div class="bar-bg"><div class="bar-fill" id="hbar" style="width:0%"></div></div>
-  <div class="btns">
-    <button class="b-mine" id="mineBtn" onclick="mine()">⛏ Майнить блок</button>
-  </div>
+  <div class="row"><button class="pct" onclick="setP(.25)">25%</button><button class="pct" onclick="setP(.5)">50%</button><button class="pct" onclick="setP(1)">100%</button></div>
+  <div class="row" style="margin:0"><button class="b-buy" onclick="buy()">Купить</button><button class="b-sell" onclick="sell()">Продать</button></div>
 </div>
-
 <div class="card">
-  <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--muted)">
-    <span>ЛЕНТА СДЕЛОК</span>
-    <button class="reset" onclick="resetAll()">Сброс</button>
-  </div>
-  <div class="feed" id="feed"></div>
+  <div class="row" style="font-size:12px"><span>Добыто: <b id="mn">0</b> (халвинг 500)</span><span>Награда: <b id="rw" style="color:var(--a)">10</b></span></div>
+  <button class="b-mine" id="mb" style="width:100%" onclick="mine()">⛏ Майнить PULSE</button>
 </div>
-
-<div class="foot">Игровой симулятор. Не связано с реальными финансами.</div>
-
+<div class="card">
+  <div class="row" style="font-size:11px;color:var(--m)"><span>ОБЩАЯ ЛЕНТА РЫНКА</span></div>
+  <div class="feed" id="fd"></div>
+</div>
 <script>
-const KEY='btc_sim_v1';
-let s=JSON.parse(localStorage.getItem(KEY))||{
-  pPts:100000, pCoins:10000, uPts:1000, uCoins:0,
-  mined:0, lastMine:0, pct:0.5, fg:50, bias:0,
-  candles:[], cur:null, feed:[]
-};
-const k=()=>s.pPts*s.pCoins;
-const pr=()=>s.pPts/s.pCoins;
-const rew=()=>10/Math.pow(2,Math.floor(s.mined/1000));
-
-function save(){localStorage.setItem(KEY,JSON.stringify(s));}
-
-function log(who,act,amt,col){
-  s.feed.unshift({t:new Date().toLocaleTimeString().slice(0,5),who,act,amt,col});
-  if(s.feed.length>20)s.feed.pop();
+const DB='https://luzyyqipxntcgbzkdefk'+'.supabase.co/rest/v1/market?id=eq.1';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+'eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1enl5cWlweG50Y2diemtkZWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MDM5NTcsImV4cCI6MjA4MTM3OTk1N30.'+'tBHuq0y4Jdhd1CY_UV6Wf7trqowSdkKDB4dEIRBLOQ0';
+const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+const META={PULSE:'PULSE • Главный актив',NOVA:'NOVA • Техно-альт',DOGEZ:'DOGEZ • Мем-токен'},NOW=Date.now(),DAY=864e5;
+let u=JSON.parse(localStorage.getItem('u_on4'))||{id:'Игрок_'+Math.floor(100+Math.random()*899),p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
+let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1;
+const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3),svU=()=>localStorage.setItem('u_on4',JSON.stringify(u));
+const setC=(x,b)=>{cur=x;lines=[];pts=[];document.querySelectorAll('.cb').forEach(e=>e.classList.remove('active'));b.classList.add('active');ui();};
+const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
+const tog=(k,b)=>{opt[k]=!opt[k];b.classList.toggle('on');dr();};
+const togDrw=b=>{drawM=!drawM;pts=[];b.classList.toggle('on');};
+const setP=v=>{u.pct=v;};
+const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
+const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
+const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
+function getC(){
+  const tk=s.m[cur].tk,st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/60)),mp=new Map();
+  tk.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.p,h:x.p,l:x.p,c:x.p};mp.set(id,c);}else{c.c=x.p;c.h=Math.max(c.h,x.p);c.l=Math.min(c.l,x.p);}});
+  const raw=[...mp.values()],res=[];raw.forEach((x,i)=>{const c={...x};if(i>0){c.o=res[i-1].c;c.h=Math.max(c.h,c.o);c.l=Math.min(c.l,c.o);}res.push(c);});
+  return tf>0?res.slice(-36):res;
 }
-
-function tickCandle(p){
-  const now=Math.floor(Date.now()/10000);
-  if(!s.cur||s.cur.id!==now){
-    if(s.cur)s.candles.push(s.cur);
-    if(s.candles.length>28)s.candles.shift();
-    s.cur={id:now,o:p,h:p,l:p,c:p};
-  }else{
-    s.cur.c=p;if(p>s.cur.h)s.cur.h=p;if(p<s.cur.l)s.cur.l=p;
-  }
+function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
+function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
+function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
+const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
+function step(ts){
+  const cy=(((ts-s.st)/DAY)%1460)/1460,mac=Math.sin(cy*Math.PI*2-.6)*.035;
+  s.vol=Math.max(.0006,Math.min(.005,s.vol*(Math.random()<.08?1.5:.95)));
+  if(Math.random()<.02)s.mom=(Math.random()-.49)*.18;else s.mom*=.97;
+  const pR=pr('PULSE')/10,sent=mac+s.mom+(s.fg-50)/500;
+  ['PULSE','NOVA','DOGEZ'].forEach(x=>{
+    const o=s.m[x],p=pr(x),bs=x==='PULSE'?10:x==='NOVA'?5:1,rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
+    const altF=(x!=='PULSE'&&pR>1.25&&rel<.85&&s.fg>62)?.06:0;
+    const l=Math.max(0,5e3-(Date.now()-u.lm)),mb=document.getElementById('mb');mb.disabled=l>0;mb.textContent=l>0?'⏳ '+Math.ceil(l/1e3)+'с':'⛏ Майнить PULSE';
+  document.getElementById('fd').innerHTML=s.fd.map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
+  dr();
 }
-
-function execBuy(pts,who,isUser){
-  if(pts<1)return false;
-  const nk=k();
-  const nPts=s.pPts+pts;
-  const nCoins=nk/nPts;
-  const got=s.pCoins-nCoins;
-  s.pPts=nPts;s.pCoins=nCoins;
-  if(isUser){s.uPts-=pts;s.uCoins+=got;}
-  s.fg=Math.min(100,Math.round(s.fg+Math.min(12,pts/800)));
-  tickCandle(pr());
-  log(who,'купил',got.toFixed(2)+' монет','var(--green)');
-  return true;
-}
-
-function execSell(coins,who,isUser){
-  if(coins<0.01)return false;
-  const nk=k();
-  const nCoins=s.pCoins+coins;
-  const nPts=nk/nCoins;
-  const got=s.pPts-nPts;
-  s.pPts=nPts;s.pCoins=nCoins;
-  if(isUser){s.uCoins-=coins;s.uPts+=got;}
-  s.fg=Math.max(0,Math.round(s.fg-Math.min(12,got/800)));
-  tickCandle(pr());
-  log(who,'продал',coins.toFixed(2)+' монет','var(--red)');
-  return true;
-}
-
-function setPct(v){s.pct=v;document.getElementById('pctLbl').textContent=(v*100)+'%';}
-
-function buy(){
-  const amt=s.uPts*s.pct;
-  if(execBuy(amt,'Ты',true)){save();ui();}
-}
-
-function sell(){
-  const amt=s.uCoins*s.pct;
-  if(execSell(amt,'Ты',true)){save();ui();}
-}
-
-function mine(){
-  if(Date.now()-s.lastMine<3000||s.mined>=11000)return;
-  const r=Math.min(rew(),11000-s.mined);
-  s.uCoins+=r;s.mined+=r;s.lastMine=Date.now();
-  log('Ты','намайнил',r.toFixed(2)+' монет','var(--accent)');
-  save();ui();
-}
-
-function draw(){
-  const c=document.getElementById('chart');
-  const ctx=c.getContext('2d');
-  c.width=c.clientWidth*2;c.height=420;
-  ctx.clearRect(0,0,c.width,c.height);
-  const all=[...s.candles];if(s.cur)all.push(s.cur);
-  if(!all.length)return;
-  let min=Infinity,max=-Infinity;
-  all.forEach(x=>{if(x.l<min)min=x.l;if(x.h>max)max=x.h;});
-  if(max===min){max*=1.05;min*=0.95;}
-  const pad=24,w=(c.width-pad*2)/29;
-  const y=v=>c.height-pad-((v-min)/(max-min))*(c.height-pad*2);
-  all.forEach((x,i)=>{
-    const cx=pad+i*w+w/2,up=x.c>=x.o;
-    ctx.strokeStyle=up?'#00c853':'#ff3d00';
-    ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=3;
-    ctx.beginPath();ctx.moveTo(cx,y(x.h));ctx.lineTo(cx,y(x.l));ctx.stroke();
-    const top=y(Math.max(x.o,x.c)),h=Math.max(4,Math.abs(y(x.o)-y(x.c)));
-    ctx.fillRect(cx-w*0.32,top,w*0.64,h);
-  });
-}
-
-function ui(){
-  const p=pr();
-  document.getElementById('price').textContent=p.toFixed(2);
-  const base=s.candles[0]?s.candles[0].o:10;
-  const ch=((p-base)/base)*100;
-  const chEl=document.getElementById('chg');
-  chEl.textContent=(ch>=0?'+':'')+ch.toFixed(1)+'%';
-  chEl.className='badge '+(ch>=0?'up':'down');
-  document.getElementById('fg').textContent=s.fg;
-  document.getElementById('pts').textContent=s.uPts.toFixed(2);
-  document.getElementById('coins').textContent=s.uCoins.toFixed(3);
-  document.getElementById('net').textContent=(s.uPts+s.uCoins*p).toFixed(2);
-  document.getElementById('mined').textContent=Math.floor(s.mined);
-  document.getElementById('rew').textContent=rew();
-  document.getElementById('hbar').style.width=((s.mined%1000)/10)+'%';
-  const left=Math.max(0,3000-(Date.now()-s.lastMine));
-  const mb=document.getElementById('mineBtn');
-  mb.disabled=left>0||s.mined>=11000;
-  mb.textContent=left>0?`⏳ ${Math.ceil(left/1000)}с`:'⛏ Майнить блок';
-  document.getElementById('feed').innerHTML=s.feed.map(f=>
-    `<div><span><b>${f.who}</b> ${f.act} <b style="color:${f.col}">${f.amt}</b></span><span>${f.t}</span></div>`
-  ).join('');
-  draw();
-}
-
-const bots=['Whale_X','Satoshi16','HODLer','MoonBoy','BearTrap','KriptoKit'];
-const newsList=[
-  ['🚀 Крупный блогер упомянул монету! Спрос растёт.',0.35],
-  ['💥 Паника! Кит сливает крупные запасы на рынок.',-0.4],
-  ['⚡ Ажиотаж перед халвингом! Игроки скупают монеты.',0.3],
-  ['📉 Коррекция после резкого взлёта. Трейдеры фиксируют прибыль.',-0.25]
-];
-
-setInterval(()=>{
-  const isWhale=Math.random()<0.15;
-  const buySide=(Math.random()+s.bias)>0.5;
-  const bot=bots[Math.floor(Math.random()*bots.length)];
-  if(buySide){
-    const vol=isWhale?s.pPts*(0.08+Math.random()*0.15):200+Math.random()*1200;
-    execBuy(vol,isWhale?'🐋 '+bot:bot,false);
-  }else{
-    const vol=isWhale?s.pCoins*(0.08+Math.random()*0.18):10+Math.random()*80;
-    execSell(vol,isWhale?'🐋 '+bot:bot,false);
-  }
-  save();ui();
-},2500);
-
-setInterval(()=>{
-  const n=newsList[Math.floor(Math.random()*newsList.length)];
-  document.getElementById('news').textContent=n[0];
-  s.bias=n[1];
-  setTimeout(()=>s.bias=0,15000);
-},25000);
-
-setInterval(ui,500);
-function resetAll(){localStorage.removeItem(KEY);location.reload();}
-tickCandle(pr());ui();
+syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
 </script>
 </body>
 </html>
