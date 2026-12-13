@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PulseMarket Online</title>
+<style>
+  :root{--bg:#0b0e14;--c:#151a24;--t:#f0f4f8;--m:#8a94a6;--g:#00c853;--r:#ff3d00;--a:#f7931a}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+  body{background:var(--bg);color:var(--t);padding:10px;max-width:600px;margin:auto}
+  .row{display:flex;justify-content:space-between;gap:4px;margin-bottom:8px;align-items:center}
+  .price{font-size:24px;font-weight:800}.badge{padding:3px 7px;border-radius:6px;font-weight:700;font-size:12px}
+  .up{background:rgba(0,200,83,.15);color:var(--g)}.down{background:rgba(255,61,0,.15);color:var(--r)}
+  .card{background:var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
+  button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:700;cursor:pointer;color:#fff}
+  button:disabled{opacity:.4}.tf,.pct,.cb,.tl{background:#222938;color:var(--m);padding:6px 2px;font-size:11px}
+  .tf.active,.cb.active,.tl.on{background:var(--a);color:#000}.pct{color:var(--t)}
+  .b-buy{background:var(--g)}.b-sell{background:var(--r)}.b-mine{background:var(--a);color:#000}
+  canvas{width:100%;height:190px;display:block;touch-action:none}
+  .stat{flex:1;background:rgba(255,255,255,.03);padding:7px;border-radius:8px}
+  .stat span{display:block;font-size:10px;color:var(--m)}.stat b{font-size:14px}
+  .feed{max-height:80px;overflow-y:auto;font-size:11px;color:var(--m)}
+  .feed div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between}
+  .sm{background:#222938;color:var(--t);padding:2px 7px;font-size:11px;border-radius:6px;flex:0}
+</style>
+</head>
+<body>
+<div class="row" style="font-size:11px"><span id="st">🟡 Синхронизация...</span><span id="uid" style="color:var(--m)"></span></div>
+<div class="row">
+  <button class="cb active" onclick="setC('PULSE',this)">⚡ PULSE</button>
+  <button class="cb" onclick="setC('NOVA',this)">💠 NOVA</button>
+  <button class="cb" onclick="setC('DOGEZ',this)">🚀 DOGEZ</button>
+</div>
+<div class="row">
+  <div><small style="color:var(--m)" id="cnm">PULSE • Главный актив</small><div class="price"><span id="pr">10.00</span> <small style="font-size:12px;color:var(--m)">PTS</small></div></div>
+  <div style="text-align:right">
+    <div id="chg" class="badge up">+0.0%</div>
+    <small style="color:var(--m);display:block;margin-top:3px">Д<b id="dy" style="color:#fff">1</b> • DOM <b id="dm" style="color:var(--a)">62.5%</b> • Альт <b id="ai" style="color:#fff">50</b> • RSI <b id="rsi" style="color:#fff">50</b></small>
+  </div>
+</div>
+<div class="card">
+  <div class="row">
+    <button class="tf active" onclick="setTF(6e4,this)">1м</button>
+    <button class="tf" onclick="setTF(9e5,this)">15м</button>
+    <button class="tf" onclick="setTF(144e5,this)">4ч</button>
+    <button class="tf" onclick="setTF(864e5,this)">1д</button>
+    <button class="tf" onclick="setTF(6048e5,this)">1н</button>
+    <button class="tf" onclick="setTF(2592e6,this)">1мес</button>
+    <button class="tf" onclick="setTF(0,this)">Всё</button>
+  </div>
+  <div class="row">
+    <button class="tl on" onclick="tog('ema',this)">📉 EMA</button>
+    <button class="tl on" onclick="tog('lvl',this)">📏 Уровни</button>
+    <button class="tl" onclick="togDrw(this)">✏️ Линия</button>
+    <button class="sm" onclick="lines=[];dr()">Стереть</button>
+  </div>
+  <canvas id="ch"></canvas>
+</div>
+<div class="card">
+  <div class="row">
+    <div class="stat"><span>Очки</span><b id="pts">1000.0</b></div>
+    <div class="stat"><span id="lblC">Монет PULSE</span><b id="cns">0.00</b></div>
+    <div class="stat"><span>Портфель</span><b id="net" style="color:var(--a)">1000.0</b></div>
+  </div>
+  <div class="row"><button class="pct" onclick="setP(.25)">25%</button><button class="pct" onclick="setP(.5)">50%</button><button class="pct" onclick="setP(1)">100%</button></div>
+  <div class="row" style="margin:0"><button class="b-buy" onclick="buy()">Купить</button><button class="b-sell" onclick="sell()">Продать</button></div>
+</div>
+<div class="card">
+  <div class="row" style="font-size:12px"><span>Добыто: <b id="mn">0</b> (халвинг 500)</span><span>Награда: <b id="rw" style="color:var(--a)">10</b></span></div>
+  <button class="b-mine" id="mb" style="width:100%" onclick="mine()">⛏ Майнить PULSE</button>
+</div>
+<div class="card">
+  <div class="row" style="font-size:11px;color:var(--m)"><span>ОБЩАЯ ЛЕНТА РЫНКА</span></div>
+  <div class="feed" id="fd"></div>
+</div>
+<script>
+const DB='https://luzyyqipxntcgbzkdefk'+'.supabase.co/rest/v1/market?id=eq.1';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+'eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1enl5cWlweG50Y2diemtkZWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MDM5NTcsImV4cCI6MjA4MTM3OTk1N30.'+'tBHuq0y4Jdhd1CY_UV6Wf7trqowSdkKDB4dEIRBLOQ0';
+const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+const META={PULSE:'PULSE • Главный актив',NOVA:'NOVA • Техно-альт',DOGEZ:'DOGEZ • Мем-токен'},NOW=Date.now(),DAY=864e5;
+let u=JSON.parse(localStorage.getItem('u_on4'))||{id:'Игрок_'+Math.floor(100+Math.random()*899),p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
+let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1;
+const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3),svU=()=>localStorage.setItem('u_on4',JSON.stringify(u));
+const setC=(x,b)=>{cur=x;lines=[];pts=[];document.querySelectorAll('.cb').forEach(e=>e.classList.remove('active'));b.classList.add('active');ui();};
+const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
+const tog=(k,b)=>{opt[k]=!opt[k];b.classList.toggle('on');dr();};
+const togDrw=b=>{drawM=!drawM;pts=[];b.classList.toggle('on');};
+const setP=v=>{u.pct=v;};
+const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
+const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
+const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
+function getC(){
+  const tk=s.m[cur].tk,st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/60)),mp=new Map();
+  tk.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.p,h:x.p,l:x.p,c:x.p};mp.set(id,c);}else{c.c=x.p;c.h=Math.max(c.h,x.p);c.l=Math.min(c.l,x.p);}});
+  const raw=[...mp.values()],res=[];raw.forEach((x,i)=>{const c={...x};if(i>0){c.o=res[i-1].c;c.h=Math.max(c.h,c.o);c.l=Math.min(c.l,c.o);}res.push(c);});
+  return tf>0?res.slice(-36):res;
+}
+function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
+function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
+function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
+const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
+function step(ts){
+  const cy=(((ts-s.st)/DAY)%1460)/1460,mac=Math.sin(cy*Math.PI*2-.6)*.035;
+  s.vol=Math.max(.0006,Math.min(.005,s.vol*(Math.random()<.08?1.5:.95)));
+  if(Math.random()<.02)s.mom=(Math.random()-.49)*.18;else s.mom*=.97;
+  const pR=pr('PULSE')/10,sent=mac+s.mom+(s.fg-50)/500;
+  ['PULSE','NOVA','DOGEZ'].forEach(x=>{
+    const o=s.m[x],p=pr(x),bs=x==='PULSE'?10:x==='NOVA'?5:1,rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
+    const altF=(x!=='PULSE'&&pR>1.25&&rel<.85&&s.fg>62)?.06:0;
+    const l=Math.max(0,5e3-(Date.now()-u.lm)),mb=document.getElementById('mb');mb.disabled=l>0;mb.textContent=l>0?'⏳ '+Math.ceil(l/1e3)+'с':'⛏ Майнить PULSE';
+  document.getElementById('fd').innerHTML=s.fd.map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
+  dr();
+}
+syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
+</script>
+</body>
+</html>
