@@ -184,7 +184,7 @@ async function syncDB(){
       const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
       if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
     }
-  }catch(e){onl=0;document.getElementById('st').textContent='🟠 Офлайн-режим';step(Date.now());ui();}
+  }catch(e){onl=0;document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
 }
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){svU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){svU();pushDB();}};
 function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');svU();pushDB();}
