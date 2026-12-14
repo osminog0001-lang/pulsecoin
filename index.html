@@ -219,6 +219,7 @@ function ui(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
+  tgS.onload=syncDB;syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
 </script>
 </body>
 </html>
