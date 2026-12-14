@@ -146,7 +146,7 @@ function addBar(o,p,ts){
 function getC(){
   const bs=s.m[cur].b||[];if(!bs.length)return[];
   if(tf===6e4)return bs.slice(-36);
-  const st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/60)),mp=new Map();
+    const st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/36e5)*6e4),mp=new Map();
   bs.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.o,h:x.h,l:x.l,c:x.c};mp.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});
   const res=[...mp.values()];return tf>0?res.slice(-36):res;
 }
