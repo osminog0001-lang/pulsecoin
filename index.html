@@ -157,7 +157,7 @@ async function syncDB(){
     const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
-    if(d&&d.v===4)s=d;else await pushDB();
+        if(d&&d.v===4){s=d;s.fd=d.fd||[];}else await pushDB();
     if(ud&&typeof ud.p==='number'){u=ud;u.id=UNAME;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;await pushU();}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
@@ -199,7 +199,7 @@ function ui(){
   document.getElementById('fd').innerHTML=(s.fd||[]).map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
   dr();
 }
-syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
+  syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
 </script>
 </body>
 </html>
