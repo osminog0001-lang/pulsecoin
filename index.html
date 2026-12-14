@@ -2,69 +2,54 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-</script>document.write('<scr'+'ipt src="https:telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
-  <title>PulseMarket Terminal</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>PulseMarket</title>
 <style>
   :root{--bg:#07090e;--card:rgba(19,24,36,.88);--bdr:rgba(255,255,255,.08);--t:#f8fafc;--m:#64748b;--g:#10b981;--r:#ef4444;--a:#f59e0b;--bl:#38bdf8}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:radial-gradient(circle at 50% 0%,#131b2e 0%,var(--bg) 60%);color:var(--t);padding:12px 12px 76px;max-width:560px;margin:auto;min-height:100vh}
   .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .pill{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:10px;backdrop-filter:blur(10px)}
-  .hdr{font-size:11px;color:var(--m);margin-bottom:10px;padding:0 2px}
+  .pill{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:10px}
+  .hdr{font-size:11px;color:var(--m);margin-bottom:10px}
   .tabs{display:flex;gap:6px;background:rgba(15,20,30,.9);padding:4px;border-radius:12px;border:1px solid var(--bdr);margin-bottom:10px}
-  .cb{flex:1;padding:8px 4px;border:0;border-radius:9px;background:transparent;color:var(--m);font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
-  .cb.active{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;box-shadow:0 4px 12px rgba(245,158,11,.25)}
-  .pr-big{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-  .badge{padding:4px 8px;border-radius:8px;font-weight:700;font-size:12px}
-  .up{background:rgba(16,185,129,.15);color:var(--g);border:1px solid rgba(16,185,129,.3)}
-  .down{background:rgba(239,68,68,.15);color:var(--r);border:1px solid rgba(239,68,68,.3)}
+  .cb{flex:1;padding:8px 4px;border:0;border-radius:9px;background:0;color:var(--m);font-weight:700;font-size:12px;cursor:pointer}
+  .cb.active{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}
+  .pr-big{font-size:28px;font-weight:800}.badge{padding:4px 8px;border-radius:8px;font-weight:700;font-size:12px}
+  .up{background:rgba(16,185,129,.15);color:var(--g)}.down{background:rgba(239,68,68,.15);color:var(--r)}
   .chips{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)}
   .chip{flex:1;background:rgba(255,255,255,.03);padding:6px;border-radius:8px;text-align:center;font-size:10px;color:var(--m)}
   .chip b{display:block;font-size:12px;color:var(--t);margin-top:2px}
-  .mcard{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin-bottom:8px;cursor:pointer;transition:.15s}
-  .mcard:active{transform:scale(.98);border-color:var(--a)}
-  .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25)}
+  .mcard{display:flex;justify-content:space-between;align-items:center;padding:11px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin-bottom:8px;cursor:pointer}
+  .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(245,158,11,.12)}
   .tf,.tl,.pct{flex:1;padding:6px 2px;border:1px solid transparent;border-radius:7px;background:rgba(255,255,255,.04);color:var(--m);font-size:11px;font-weight:600;cursor:pointer}
   .tf.active{background:rgba(245,158,11,.15);color:var(--a);border-color:rgba(245,158,11,.4)}
   .tl.on{background:rgba(56,189,248,.15);color:var(--bl);border-color:rgba(56,189,248,.4)}
-  .pct.active{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
-  canvas{width:100%;height:210px;display:block;touch-action:none;margin-top:8px;border-radius:8px;background:rgba(7,9,14,.5)}
-  .btn{flex:1;padding:13px;border:0;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
-  .btn:disabled{opacity:.4}.b-buy{background:linear-gradient(135deg,#10b981,#059669)}.b-sell{background:linear-gradient(135deg,#ef4444,#dc2626)}.b-mine{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#000;width:100%}
+  .pct.active{background:rgba(255,255,255,.14);color:#fff}
+  canvas{width:100%;height:205px;display:block;touch-action:none;margin-top:8px;border-radius:8px;background:rgba(7,9,14,.5)}
+  .btn{flex:1;padding:12px;border:0;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
+  .btn:disabled{opacity:.4}.b-buy{background:#10b981}.b-sell{background:#ef4444}.b-mine{background:#f59e0b;color:#000;width:100%}
   .pbar{height:6px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin:8px 0 10px}
-  .pfill{height:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width .3s}
+  .pfill{height:100%;background:#f59e0b;transition:width .3s}
   .feed{max-height:115px;overflow-y:auto;font-size:11px;color:var(--m)}
   .feed div{padding:6px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between}
-  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,15,25,.95);border-top:1px solid var(--bdr);display:flex;padding:8px 10px;backdrop-filter:blur(12px);max-width:560px;margin:auto}
-  .nb{flex:1;background:none;border:0;color:var(--m);font-size:11px;font-weight:700;padding:4px;cursor:pointer}
-  .nb.active{color:var(--a)}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,15,25,.95);border-top:1px solid var(--bdr);display:flex;padding:8px 10px;max-width:560px;margin:auto}
+  .nb{flex:1;background:0;border:0;color:var(--m);font-size:11px;font-weight:700;padding:4px;cursor:pointer}.nb.active{color:var(--a)}
 </style>
 </head>
 <body>
 <div class="row hdr"><span id="st">🟡 Подключение...</span><span id="uid" style="font-weight:700;color:#94a3b8"></span></div>
-
 <div id="v-home">
   <div class="pill">
     <div style="font-size:11px;color:var(--m)">ОБЩИЙ КАПИТАЛ ПОРТФЕЛЯ</div>
-    <div class="row" style="margin-top:4px">
-      <div class="pr-big"><span id="hNet">1000.0</span> <span style="font-size:13px;color:var(--m)">PTS</span></div>
-      <div id="hPnl" class="badge up">+0.0%</div>
-    </div>
-    <div class="chips">
-      <div class="chip">День рынка<b id="hDy">1</b></div>
-      <div class="chip">DOM PULSE<b id="hDm" style="color:var(--a)">62.5%</b></div>
-      <div class="chip">Альт-индекс<b id="hAi">50</b></div>
-      <div class="chip">Жадность<b id="hFg">50</b></div>
-    </div>
+    <div class="row" style="margin-top:4px"><div class="pr-big"><span id="hNet">1000.0</span> <span style="font-size:13px;color:var(--m)">PTS</span></div><div id="hPnl" class="badge up">+0.0%</div></div>
+    <div class="chips"><div class="chip">День<b id="hDy">1</b></div><div class="chip">DOM<b id="hDm" style="color:var(--a)">62.5%</b></div><div class="chip">Альт<b id="hAi">50</b></div><div class="chip">Жадн<b id="hFg">50</b></div></div>
   </div>
-
   <div class="pill">
-    <div class="row" style="margin-bottom:10px"><span style="font-size:12px;font-weight:700">РЫНОК АКТИВОВ</span><span style="font-size:11px;color:var(--m)">Нажми для анализа →</span></div>
+    <div class="row" style="margin-bottom:8px"><span style="font-size:12px;font-weight:700">РЫНОК АКТИВОВ</span><span style="font-size:11px;color:var(--m)">Нажми для анализа →</span></div>
     <div id="mlist"></div>
-    <button class="btn b-mine" style="margin-top:6px" onclick="openCoin('PULSE')">📈 Открыть терминал торговли</button>
+    <button class="btn b-mine" style="margin-top:6px" onclick="openCoin('PULSE')">📈 Открыть терминал</button>
   </div>
 </div>
-
 <div id="v-trade" style="display:none">
   <div class="tabs">
     <button class="cb active" id="tb-PULSE" onclick="setC('PULSE')">⚡ PULSE</button>
@@ -93,7 +78,6 @@
     </div>
     <canvas id="ch"></canvas>
   </div>
-
   <div class="pill">
     <div class="row" style="margin-bottom:8px">
       <div class="chip"><span>Свободно</span><b id="pts">1000.0</b></div>
@@ -105,26 +89,17 @@
       <button class="pct active" onclick="setP(.5,this)">50%</button>
       <button class="pct" onclick="setP(1,this)">100%</button>
     </div>
-    <div class="row" style="gap:8px">
-      <button class="btn b-buy" onclick="buy()">Купить</button>
-      <button class="btn b-sell" onclick="sell()">Продать</button>
-    </div>
+    <div class="row" style="gap:8px"><button class="btn b-buy" onclick="buy()">Купить</button><button class="btn b-sell" onclick="sell()">Продать</button></div>
   </div>
 </div>
-
 <div id="v-mine" style="display:none">
   <div class="pill">
-    <div class="row" style="font-size:12px"><span>Добыто всего: <b id="mn">0</b></span><span>Награда: <b id="rw" style="color:var(--a)">10 PULSE</b></span></div>
+    <div class="row" style="font-size:12px"><span>Добыто: <b id="mn">0</b></span><span>Награда: <b id="rw" style="color:var(--a)">10 PULSE</b></span></div>
     <div class="pbar"><div class="pfill" id="hb" style="width:0%"></div></div>
-    <div style="font-size:11px;color:var(--m);margin-bottom:10px">Халвинг (уполовинивание награды) каждые 500 добытых монет</div>
     <button class="btn b-mine" id="mb" onclick="mine()">⛏ Майнить блок PULSE</button>
   </div>
-  <div class="pill">
-    <div style="font-size:11px;color:var(--m);margin-bottom:6px;font-weight:700">ЖИВАЯ ЛЕНТА СДЕЛОК</div>
-    <div class="feed" id="fd"></div>
-  </div>
+  <div class="pill"><div style="font-size:11px;color:var(--m);margin-bottom:6px;font-weight:700">ЖИВАЯ ЛЕНТА СДЕЛОК</div><div class="feed" id="fd"></div></div>
 </div>
-
 <div class="nav">
   <button class="nb active" id="nb-home" onclick="tab('home')">🏠 Главная</button>
   <button class="nb" id="nb-trade" onclick="tab('trade')">📈 График</button>
@@ -138,7 +113,7 @@ const UNAME=TGU?(TGU.username?'@'+TGU.username:TGU.first_name):'Игрок_'+UID
 const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
 const DB=BASE+'market.json',UDB=BASE+'users/'+UID+'.json';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
-let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+  let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1;
 const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
@@ -162,7 +137,48 @@ function getC(){
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
 function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
 function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
-x.fillStyle='#f59e0b';x.fillRect(cv.width-rPad+4,cy-14,rPad-8,28);x.fillStyle='#000';x.font='bold 18px sans-serif';x.fillText(cp<1?cp.toFixed(3):cp.toFixed(2),cv.width-rPad+10,cy+6);
+  const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
+function step(ts){
+  const cy=(((ts-s.st)/DAY)%1460)/1460,mac=Math.sin(cy*Math.PI*2-.6)*.035;
+  s.vol=Math.max(.0006,Math.min(.005,s.vol*(Math.random()<.08?1.5:.95)));
+  if(Math.random()<.02)s.mom=(Math.random()-.49)*.18;else s.mom*=.97;
+  const pR=pr('PULSE')/10,sent=mac+s.mom+(s.fg-50)/500;
+  ['PULSE','NOVA','DOGEZ'].forEach(x=>{
+    const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
+    const altF=(x!=='PULSE'&&pR>1.25&&rel<.85&&s.fg>62)?.06:0;
+    const fl=sent*ml+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
+    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
+  });
+}
+async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+async function pushDB(){s.ls=Date.now();ui();if(!onl)return;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
+async function syncDB(){
+  try{
+    const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
+    if(!rm.ok)throw new Error('HTTP '+rm.status);
+    const d=await rm.json(),ud=ru.ok?await ru.json():null;
+    if(d&&d.v===4)s=d;else await pushDB();
+    if(ud&&typeof ud.p==='number'){u=ud;u.id=UNAME;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;await pushU();}
+    onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
+    const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
+    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
+  }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
+}
+const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){pushU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){pushU();pushDB();}};
+function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');pushU();pushDB();}
+const cv=document.getElementById('ch');
+cv.addEventListener('pointerdown',e=>{if(!drawM)return;const r=cv.getBoundingClientRect();pts.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});if(pts.length===2){lines.push(pts.slice());pts=[];dr();}});
+function dr(){
+  const x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=410;x.clearRect(0,0,cv.width,cv.height);
+  const all=getC();if(!all.length)return;let mn=Math.min(...all.map(v=>v.l)),mx=Math.max(...all.map(v=>v.h));if(mx===mn){mx*=1.05;mn*=.95;}
+  const pd=20,rPad=85,w=(cv.width-pd-rPad)/Math.max(all.length,12),y=v=>cv.height-pd-((v-mn)/(mx-mn))*(cv.height-pd*2);
+  x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=2;
+  for(let i=0;i<=4;i++){const gy=pd+i*(cv.height-pd*2)/4;x.beginPath();x.moveTo(pd,gy);x.lineTo(cv.width-rPad,gy);x.stroke();}
+  if(opt.lvl){x.setLineDash([8,8]);x.strokeStyle='rgba(239,68,68,.5)';x.beginPath();x.moveTo(pd,y(mx));x.lineTo(cv.width-rPad,y(mx));x.stroke();x.strokeStyle='rgba(16,185,129,.5)';x.beginPath();x.moveTo(pd,y(mn));x.lineTo(cv.width-rPad,y(mn));x.stroke();x.setLineDash([]);}
+  all.forEach((v,i)=>{const cx=pd+i*w+w/2,up=v.c>=v.o;x.strokeStyle=x.fillStyle=up?'#10b981':'#ef4444';x.lineWidth=Math.max(2,Math.min(3,w*.15));x.beginPath();x.moveTo(cx,y(v.h));x.lineTo(cx,y(v.l));x.stroke();x.fillRect(cx-w*.32,y(Math.max(v.o,v.c)),w*.64,Math.max(4,Math.abs(y(v.o)-y(v.c))));});
+  if(opt.ema&&all.length>1){let ema=all.at(0).c;x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();all.forEach((v,i)=>{ema=v.c*.28+ema*.72;const cx=pd+i*w+w/2;i?x.lineTo(cx,y(ema)):x.moveTo(cx,y(ema));});x.stroke();}
+  const cp=pr(cur),cy=y(cp);x.setLineDash([4,4]);x.strokeStyle='#f59e0b';x.lineWidth=2;x.beginPath();x.moveTo(pd,cy);x.lineTo(cv.width-rPad,cy);x.stroke();x.setLineDash([]);
+  x.fillStyle='#f59e0b';x.fillRect(cv.width-rPad+4,cy-14,rPad-8,28);x.fillStyle='#000';x.font='bold 18px sans-serif';x.fillText(cp<1?cp.toFixed(3):cp.toFixed(2),cv.width-rPad+10,cy+6);
   x.strokeStyle='#fbbf24';x.lineWidth=3;lines.forEach(l=>{const a=l.at(0),b=l.at(1);x.beginPath();x.moveTo(a.x*cv.width,a.y*cv.height);x.lineTo(b.x*cv.width,b.y*cv.height);x.stroke();});
 }
 function ui(){
@@ -187,3 +203,4 @@ syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
 </script>
 </body>
 </html>
+  
