@@ -166,11 +166,6 @@ async function syncDB(){
   if(Date.now()<lock)return;
   try{
     const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB())]);
-async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
-async function syncDB(){
-  if(Date.now()<lock)return;
-  try{
-    const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
     if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
