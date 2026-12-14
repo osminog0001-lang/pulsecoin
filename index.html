@@ -157,7 +157,7 @@ async function syncDB(){
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
         if(d&&d.v===4){s=d;s.fd=d.fd||[];}else await pushDB();
-    if(ud&&typeof ud.p==='number'){u=ud;u.id=UNAME;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;await pushU();}
+        if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
             const st=Math.min(1440,Math.floor((Date.now()-s.ls)/6e4));
     if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*6e4);await pushDB();}else ui();
