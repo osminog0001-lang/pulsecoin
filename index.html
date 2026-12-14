@@ -136,8 +136,8 @@ function getC(){
 }
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
 function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
-function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;0}
-  const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
+function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
+const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
   s.vol=Math.max(.0008,Math.min(.006,s.vol*(Math.random()<.08?1.6:.94)));
   if(Math.random()<.035)s.mom=(Math.random()-.48)*.22;else s.mom*=.985;
@@ -145,10 +145,23 @@ function step(ts){
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
     const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
     const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0),altF=(x!=='PULSE'&&pR>1.2&&rel<.85&&s.fg>60)?.06:0;
+    const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
+    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
+  });
+}
+async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
+async function syncDB(){
+  try{
+    const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
+    if(!rm.ok)throw new Error('HTTP '+rm.status);
+    const d=await rm.json(),ud=ru.ok?await ru.json():null;
+    if(d&&d.v===4){s=d;s.fd=d.fd||[];loaded=1;}else{loaded=1;await pushDB();}
+    if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}uLoaded=1;}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
     if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*15000);await pushDB();}else ui();
-  }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
+  }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc&&!uLoaded){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
 }
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){pushU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){pushU();pushDB();}};
 function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');pushU();pushDB();}
@@ -157,7 +170,6 @@ cv.addEventListener('pointerdown',e=>{if(!drawM)return;const r=cv.getBoundingCli
 function dr(){
   const x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=410;x.clearRect(0,0,cv.width,cv.height);
   const all=getC();if(!all.length)return;let mn=Math.min(...all.map(v=>v.l)),mx=Math.max(...all.map(v=>v.h));if(mx===mn){mx*=1.05;mn*=.95;}
-  if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}uLoaded=1;}
   const pd=20,rPad=85,w=(cv.width-pd-rPad)/Math.max(all.length,12),y=v=>cv.height-pd-((v-mn)/(mx-mn))*(cv.height-pd*2);
   x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=2;
   for(let i=0;i<=4;i++){const gy=pd+i*(cv.height-pd*2)/4;x.beginPath();x.moveTo(pd,gy);x.lineTo(cv.width-rPad,gy);x.stroke();}
