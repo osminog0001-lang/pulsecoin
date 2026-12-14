@@ -114,7 +114,7 @@ const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
 const DB=BASE+'market.json',UDB=BASE+'users/'+UID+'.json';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
 let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
-let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
+let s={v:5,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,b:[{t:Math.floor(NOW/6e4)*6e4,o:10,h:10,l:10,c:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,b:[{t:Math.floor(NOW/6e4)*6e4,o:5,h:5,l:5,c:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,b:[{t:Math.floor(NOW/6e4)*6e4,o:1,h:1,l:1,c:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1,loaded=0,uLoaded=0,lock=0;
 const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
 function tab(v){['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();}
@@ -128,15 +128,22 @@ const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit
 const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
 const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
 const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
+function addBar(o,p,ts){
+  const m=Math.floor(ts/6e4)*6e4;if(!o.b)o.b=[];
+  const last=o.b[o.b.length-1];
+  if(!last||last.t<m){const op=last?last.c:p;o.b.push({t:m,o:op,h:Math.max(op,p),l:Math.min(op,p),c:p});if(o.b.length>1500)o.b.shift();}
+  else if(last.t===m){last.c=p;if(p>last.h)last.h=p;if(p<last.l)last.l=p;}
+}
 function getC(){
-  const tk=s.m[cur].tk,st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/60)),mp=new Map();
-  tk.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.p,h:x.p,l:x.p,c:x.p};mp.set(id,c);}else{c.c=x.p;c.h=Math.max(c.h,x.p);c.l=Math.min(c.l,x.p);}});
-  const raw=[...mp.values()],res=[];raw.forEach((x,i)=>{const c={...x};if(i>0){c.o=res[i-1].c;c.h=Math.max(c.h,c.o);c.l=Math.min(c.l,c.o);}res.push(c);});
-  return tf>0?res.slice(-36):res;
+  const bs=s.m[cur].b||[];if(!bs.length)return[];
+  if(tf===6e4)return bs.slice(-36);
+  const st=tf>0?tf:Math.max(6e4,Math.ceil((Date.now()-s.st)/60)),mp=new Map();
+  bs.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.o,h:x.h,l:x.l,c:x.c};mp.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});
+  const res=[...mp.values()];return tf>0?res.slice(-36):res;
 }
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
-function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
-function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
+function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));addBar(o,p,ts);if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
+function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));addBar(o,p,ts);if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
 const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
   s.vol=Math.max(.0008,Math.min(.006,s.vol*(Math.random()<.08?1.6:.94)));
@@ -157,7 +164,7 @@ async function syncDB(){
     const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
-    if(d&&d.v===4){s=d;s.fd=d.fd||[];loaded=1;}else{loaded=1;await pushDB();}
+    if(d&&d.v===5){s=d;s.fd=d.fd||[];loaded=1;}else{if(d&&d.m){['PULSE','NOVA','DOGEZ'].forEach(k=>{if(d.m[k]){s.m[k].pP=d.m[k].pP;s.m[k].pC=d.m[k].pC;const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});s.mn=d.mn||0;s.fg=d.fg||50;}loaded=1;await pushDB();}
     if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}uLoaded=1;}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
