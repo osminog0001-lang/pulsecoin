@@ -160,8 +160,8 @@ async function syncDB(){
         if(d&&d.v===4){s=d;s.fd=d.fd||[];}else await pushDB();
     if(ud&&typeof ud.p==='number'){u=ud;u.id=UNAME;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;await pushU();}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
-    const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
-    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
+            const st=Math.min(1440,Math.floor((Date.now()-s.ls)/6e4));
+    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*6e4);await pushDB();}else ui();
   }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
 }
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){pushU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){pushU();pushDB();}};
