@@ -1,67 +1,81 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PulseMarket</title>
+<script src="https://telegram.org"></script>
 <style>
-  :root{--bg:#07090e;--card:rgba(19,24,36,.88);--bdr:rgba(255,255,255,.08);--t:#f8fafc;--m:#64748b;--g:#10b981;--r:#ef4444;--a:#f59e0b;--bl:#38bdf8}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:radial-gradient(circle at 50% 0%,#131b2e 0%,var(--bg) 60%);color:var(--t);padding:12px 12px 76px;max-width:560px;margin:auto;min-height:100vh}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .pill{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:10px}
-  .hdr{font-size:11px;color:var(--m);margin-bottom:10px}
-  .tabs{display:flex;gap:6px;background:rgba(15,20,30,.9);padding:4px;border-radius:12px;border:1px solid var(--bdr);margin-bottom:10px}
-  .cb{flex:1;padding:8px 4px;border:0;border-radius:9px;background:0;color:var(--m);font-weight:700;font-size:12px;cursor:pointer}
-  .cb.active{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000}
-  .pr-big{font-size:28px;font-weight:800}.badge{padding:4px 8px;border-radius:8px;font-weight:700;font-size:12px}
-  .up{background:rgba(16,185,129,.15);color:var(--g)}.down{background:rgba(239,68,68,.15);color:var(--r)}
-  .chips{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)}
-  .chip{flex:1;background:rgba(255,255,255,.03);padding:6px;border-radius:8px;text-align:center;font-size:10px;color:var(--m)}
-  .chip b{display:block;font-size:12px;color:var(--t);margin-top:2px}
-  .mcard{display:flex;justify-content:space-between;align-items:center;padding:11px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);margin-bottom:8px;cursor:pointer}
-  .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(245,158,11,.12)}
-  .tf,.tl,.pct{flex:1;padding:6px 2px;border:1px solid transparent;border-radius:7px;background:rgba(255,255,255,.04);color:var(--m);font-size:11px;font-weight:600;cursor:pointer}
-  .tf.active{background:rgba(245,158,11,.15);color:var(--a);border-color:rgba(245,158,11,.4)}
-  .tl.on{background:rgba(56,189,248,.15);color:var(--bl);border-color:rgba(56,189,248,.4)}
-  .pct.active{background:rgba(255,255,255,.14);color:#fff}
-  canvas{width:100%;height:205px;display:block;touch-action:none;margin-top:8px;border-radius:8px;background:rgba(7,9,14,.5)}
-  .btn{flex:1;padding:12px;border:0;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer;color:#fff}
-  .btn:disabled{opacity:.4}.b-buy{background:#10b981}.b-sell{background:#ef4444}.b-mine{background:#f59e0b;color:#000;width:100%}
-  .pbar{height:6px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin:8px 0 10px}
-  .pfill{height:100%;background:#f59e0b;transition:width .3s}
-  .feed{max-height:115px;overflow-y:auto;font-size:11px;color:var(--m)}
-  .feed div{padding:6px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between}
-  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,15,25,.95);border-top:1px solid var(--bdr);display:flex;padding:8px 10px;max-width:560px;margin:auto}
-  .nb{flex:1;background:0;border:0;color:var(--m);font-size:11px;font-weight:700;padding:4px;cursor:pointer}.nb.active{color:var(--a)}
+:root{--bg:#090b10;--c:#121621;--c2:#191f2e;--b:rgba(255,255,255,.07);--t:#f1f5f9;--m:#7f8ea3;--a:#f59e0b;--g:#10b981;--r:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--t);font:500 14px/1.35 system-ui,-apple-system,sans-serif;padding:12px 12px 76px;max-width:520px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--m)}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.tab{background:var(--c);border:1px solid var(--b);color:var(--m);padding:9px;border-radius:12px;font-weight:700;cursor:pointer;text-align:center}
+.tab.active{background:var(--a);color:#000;border-color:var(--a)}
+.price{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.badge{padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700}
+.up{background:rgba(16,185,129,.15);color:var(--g)}.down{background:rgba(239,68,68,.15);color:var(--r)}
+.tfs{display:flex;gap:4px;margin:10px 0 6px;overflow-x:auto}
+.tf,.tool{flex:1;background:var(--c2);border:1px solid var(--b);color:var(--m);padding:6px 4px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tf.active{background:#293349;color:#fff;border-color:rgba(255,255,255,.2)}
+.tool.on{background:rgba(245,158,11,.15);color:var(--a);border-color:rgba(245,158,11,.4)}
+canvas{width:100%;height:205px;display:block;border-radius:10px;background:#07090e;touch-action:none}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.stat{background:var(--c2);padding:8px 6px;border-radius:10px;text-align:center}
+.stat span{display:block;font-size:10px;color:var(--m)}.stat b{font-size:12px}
+.pcts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.pct{background:var(--c2);border:1px solid var(--b);color:var(--m);padding:7px;border-radius:9px;font-weight:700;cursor:pointer}
+.pct.active{color:var(--a);border-color:var(--a)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:none;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+.btn:active{transform:scale(.98)}.buy{background:var(--g);color:#042f1e}.sell{background:var(--r);color:#fff}
+.mine{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;margin-top:8px}
+.mine:disabled{opacity:.45;cursor:not-allowed}
+.prog{height:6px;background:var(--c2);border-radius:99px;overflow:hidden;margin:8px 0}
+.prog div{height:100%;background:var(--a);transition:.3s}
+.feed{max-height:150px;overflow-y:auto;font-size:12px;color:var(--m)}
+.feed div{padding:6px 0;border-bottom:1px solid var(--b);display:flex;justify-content:space-between}
+.mcard{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--c2);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.mcard:active{transform:scale(.99)}.ico{font-size:22px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;background:rgba(18,22,33,.96);backdrop-filter:blur(10px);border-top:1px solid var(--b);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px 10px}
+.nb{background:none;border:none;color:var(--m);font-size:11px;font-weight:700;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nb.active{color:var(--a)}.nb span{font-size:18px}
 </style>
 </head>
 <body>
-<div class="row hdr"><span id="st">🟡 Подключение...</span><span id="uid" style="font-weight:700;color:#94a3b8"></span></div>
+<div class="top"><span id="st">🟡 Подключение...</span><span id="uid"></span></div>
 <div id="v-home">
-  <div class="pill">
+  <div class="card">
     <div style="font-size:11px;color:var(--m)">ОБЩИЙ КАПИТАЛ ПОРТФЕЛЯ</div>
-    <div class="row" style="margin-top:4px"><div class="pr-big"><span id="hNet">1000.0</span> <span style="font-size:13px;color:var(--m)">PTS</span></div><div id="hPnl" class="badge up">+0.0%</div></div>
-    <div class="chips"><div class="chip">День<b id="hDy">1</b></div><div class="chip">DOM<b id="hDm" style="color:var(--a)">62.5%</b></div><div class="chip">Альт<b id="hAi">50</b></div><div class="chip">Жадн<b id="hFg">50</b></div></div>
+    <div class="row" style="margin-top:4px"><div class="price"><span id="hNet">1000.0</span> <span style="font-size:14px;color:var(--m)">PTS</span></div><span class="badge up" id="hPnl">+0.0%</span></div>
+    <div class="grid4">
+      <div class="stat"><span>День</span><b id="hDy">1</b></div>
+      <div class="stat"><span>DOM</span><b id="hDm" style="color:var(--a)">62.5%</b></div>
+      <div class="stat"><span>Альт</span><b id="hAi">50</b></div>
+      <div class="stat"><span>Жадн</span><b id="hFg">50</b></div>
+    </div>
   </div>
-  <div class="pill">
-    <div class="row" style="margin-bottom:8px"><span style="font-size:12px;font-weight:700">РЫНОК АКТИВОВ</span><span style="font-size:11px;color:var(--m)">Нажми для анализа →</span></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><b style="font-size:13px">РЫНОК АКТИВОВ</b><span style="font-size:11px;color:var(--m)">Нажми для анализа →</span></div>
     <div id="mlist"></div>
-    <button class="btn b-mine" style="margin-top:6px" onclick="openCoin('PULSE')">📈 Открыть терминал</button>
+    <button class="btn mine" onclick="tab('trade')">📈 Открыть терминал</button>
   </div>
 </div>
 <div id="v-trade" style="display:none">
   <div class="tabs">
-    <button class="cb active" id="tb-PULSE" onclick="setC('PULSE')">⚡ PULSE</button>
-    <button class="cb" id="tb-NOVA" onclick="setC('NOVA')">💠 NOVA</button>
-    <button class="cb" id="tb-DOGEZ" onclick="setC('DOGEZ')">🚀 DOGEZ</button>
+    <button class="tab active" id="tb-PULSE" onclick="setC('PULSE')">⚡ PULSE</button>
+    <button class="tab" id="tb-NOVA" onclick="setC('NOVA')">💠 NOVA</button>
+    <button class="tab" id="tb-DOGEZ" onclick="setC('DOGEZ')">🚀 DOGEZ</button>
   </div>
-  <div class="pill" style="padding:10px">
-    <div class="row" style="margin-bottom:6px">
-      <div><small style="color:var(--m)" id="cnm">PULSE</small><div style="font-size:22px;font-weight:800"><span id="pr">10.00</span> <small style="font-size:11px;color:var(--m)">PTS</small></div></div>
-      <div style="text-align:right"><div id="chg" class="badge up">+0.0%</div><small style="color:var(--m);display:block;margin-top:2px">RSI: <b id="rsi" style="color:#fff">50</b></small></div>
+  <div class="card">
+    <div class="row">
+      <div><div style="font-size:12px;color:var(--m)" id="cnm">PULSE</div><div class="price"><span id="pr">10.00</span> <span style="font-size:14px;color:var(--m)">PTS</span></div></div>
+      <div style="text-align:right"><span class="badge up" id="chg">+0.0%</span><div style="font-size:11px;color:var(--m);margin-top:4px">RSI: <b id="rsi">50</b></div></div>
     </div>
-    <div class="row" style="margin-bottom:6px">
+    <div class="tfs">
       <button class="tf active" onclick="setTF(6e4,this)">1м</button>
       <button class="tf" onclick="setTF(9e5,this)">15м</button>
       <button class="tf" onclick="setTF(144e5,this)">4ч</button>
@@ -70,40 +84,37 @@
       <button class="tf" onclick="setTF(2592e6,this)">1мес</button>
       <button class="tf" onclick="setTF(0,this)">Всё</button>
     </div>
-    <div class="row">
-      <button class="tl on" onclick="tog('ema',this)">📉 EMA</button>
-      <button class="tl on" onclick="tog('lvl',this)">📏 Уровни</button>
-      <button class="tl" onclick="togDrw(this)">✏️ Линия</button>
-      <button class="tl" style="flex:.6" onclick="lines=[];dr()">Стереть</button>
+    <div class="tfs" style="margin-top:0">
+      <button class="tool on" onclick="tog('ema',this)">📉 EMA</button>
+      <button class="tool on" onclick="tog('lvl',this)">📏 Уровни</button>
+      <button class="tool" id="drw" onclick="togDrw(this)">✏️ Линия</button>
+      <button class="tool" onclick="lines=[];dr()">🗑 Стереть</button>
     </div>
     <canvas id="ch"></canvas>
+    <div class="grid4" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat"><span>Свободно</span><b id="pts">1000</b></div>
+      <div class="stat"><span id="lblC">Монет</span><b id="cns">0</b></div>
+      <div class="stat"><span>В монете</span><b id="valC">0</b></div>
+    </div>
   </div>
-  <div class="pill">
-    <div class="row" style="margin-bottom:8px">
-      <div class="chip"><span>Свободно</span><b id="pts">1000.0</b></div>
-      <div class="chip"><span id="lblC">Монет PULSE</span><b id="cns">0.00</b></div>
-      <div class="chip"><span>В монете</span><b id="valC" style="color:var(--a)">0.0</b></div>
-    </div>
-    <div class="row" style="margin-bottom:8px">
-      <button class="pct" onclick="setP(.25,this)">25%</button>
-      <button class="pct active" onclick="setP(.5,this)">50%</button>
-      <button class="pct" onclick="setP(1,this)">100%</button>
-    </div>
-    <div class="row" style="gap:8px"><button class="btn b-buy" onclick="buy()">Купить</button><button class="btn b-sell" onclick="sell()">Продать</button></div>
+  <div class="card">
+    <div class="pcts"><button class="pct" onclick="setP(.25,this)">25%</button><button class="pct active" onclick="setP(.5,this)">50%</button><button class="pct" onclick="setP(1,this)">100%</button></div>
+    <div class="btns"><button class="btn buy" onclick="buy()">Купить</button><button class="btn sell" onclick="sell()">Продать</button></div>
   </div>
 </div>
 <div id="v-mine" style="display:none">
-  <div class="pill">
-    <div class="row" style="font-size:12px"><span>Добыто: <b id="mn">0</b></span><span>Награда: <b id="rw" style="color:var(--a)">10 PULSE</b></span></div>
-    <div class="pbar"><div class="pfill" id="hb" style="width:0%"></div></div>
-    <button class="btn b-mine" id="mb" onclick="mine()">⛏ Майнить блок PULSE</button>
+  <div class="card">
+    <div class="row"><span style="font-size:12px;color:var(--m)">ДОБЫТО ВСЕГО: <b id="mn" style="color:var(--t)">0</b> PULSE</span><span style="font-size:12px;color:var(--a)">Награда: <b id="rw">10 PULSE</b></span></div>
+    <div class="prog"><div id="hb" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--m);margin-bottom:6px">Халвинг каждые 500 добытых PULSE (уменьшает награду в 2 раза)</div>
+    <button class="btn mine" id="mb" onclick="mine()">⛏ Майнить блок PULSE</button>
   </div>
-  <div class="pill"><div style="font-size:11px;color:var(--m);margin-bottom:6px;font-weight:700">ЖИВАЯ ЛЕНТА СДЕЛОК</div><div class="feed" id="fd"></div></div>
+  <div class="card"><div style="font-size:12px;color:var(--m);margin-bottom:6px">ЖИВАЯ ЛЕНТА СДЕЛОК И МАЙНИНГА</div><div class="feed" id="fd"></div></div>
 </div>
 <div class="nav">
-  <button class="nb active" id="nb-home" onclick="tab('home')">🏠 Главная</button>
-  <button class="nb" id="nb-trade" onclick="tab('trade')">📈 График</button>
-  <button class="nb" id="nb-mine" onclick="tab('mine')">⛏ Майнинг</button>
+  <button class="nb active" id="nb-home" onclick="tab('home')"><span>🏠</span>Главная</button>
+  <button class="nb" id="nb-trade" onclick="tab('trade')"><span>📈</span>График</button>
+  <button class="nb" id="nb-mine" onclick="tab('mine')"><span>⛏</span>Майнинг</button>
 </div>
 <script>
 const TG=window.Telegram&&window.Telegram.WebApp;if(TG){TG.ready();TG.expand();}
@@ -155,7 +166,6 @@ function step(ts){
     const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
   });
-  if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
 }
 async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
@@ -165,7 +175,7 @@ async function syncDB(){
     const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
-    if(d&&d.v===5){s=d;s.fd=d.fd||[];loaded=1;}else{if(d&&d.m){['PULSE','NOVA','DOGEZ'].forEach(k=>{if(d.m[k]){s.m[k].pP=d.m[k].pP;s.m[k].pC=d.m[k].pC;const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});s.mn=d.mn||0;s.fg=d.fg||50;}loaded=1;await pushDB();}
+    if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
     if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}uLoaded=1;}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
@@ -197,7 +207,7 @@ function ui(){
   document.getElementById('hDy').textContent=days;document.getElementById('hDm').textContent=dom();document.getElementById('hAi').textContent=alt();document.getElementById('hFg').textContent=s.fg;
   document.getElementById('mlist').innerHTML=['PULSE','NOVA','DOGEZ'].map(k=>{
     const cp=pr(k),bs=META[k][3],d=((cp-bs)/bs)*100,up=d>=0;
-    return `<div class="mcard" onclick="openCoin('${k}')"><div class="row" style="gap:10px"><div class="ico">${META[k][0]}</div><div><b>${META[k][1]}</b><div style="font-size:11px;color:var(--m)">${META[k][2]} • В кошельке: ${u.u[k].toFixed(2)}</div></div></div><div style="text-align:right"><b>${cp<1?cp.toFixed(4):cp.toFixed(2)} PTS</b><div style="font-size:11px;color:${up?'var(--g)':'var(--r)'}">${up?'+':''}${d.toFixed(1)}%</div></div></div>`;
+    return '<div class="mcard" onclick="openCoin(\''+k+'\')"><div class="row" style="gap:10px"><div class="ico">'+META[k][0]+'</div><div><b>'+META[k][1]+'</b><div style="font-size:11px;color:var(--m)">'+META[k][2]+' • В кошельке: '+u.u[k].toFixed(2)+'</div></div></div><div style="text-align:right"><b>'+(cp<1?cp.toFixed(4):cp.toFixed(2))+' PTS</b><div style="font-size:11px;color:'+(up?'var(--g)':'var(--r)')+'">'+(up?'+':'')+d.toFixed(1)+'%</div></div></div>';
   }).join('');
   document.getElementById('cnm').textContent=META[cur][1]+' • '+META[cur][2];document.getElementById('pr').textContent=p<1?p.toFixed(4):p>=1e3?p.toFixed(0):p.toFixed(2);
   const b=all.at(0)?all.at(0).o:p,ch=((p-b)/b)*100,ce=document.getElementById('chg');ce.textContent=(ch>=0?'+':'')+ch.toFixed(1)+'%';ce.className='badge '+(ch>=0?'up':'down');
