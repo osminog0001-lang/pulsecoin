@@ -130,18 +130,13 @@
   <button class="nb" id="nb-mine" onclick="tab('mine')">⛏ Майнинг</button>
 </div>
 <script>
-const DB='https://pulsemarket-8f0e6-default-rtdb.firebaseio.com';
-const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+'eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1enl5cWlweG50Y2diemtkZWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MDM5NTcsImV4cCI6MjA4MTM3OTk1N30.'+'tBHuq0y4Jdhd1CY_UV6Wf7trqowSdkKDB4dEIRBLOQ0';
-const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=representation'};
+const DB='https://pulsemarket-8f0e6-default-rtdb'+'https://firebaseio.com';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
 let u=JSON.parse(localStorage.getItem('u_on4'))||{id:'Игрок_'+Math.floor(100+Math.random()*899),p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1;
 const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3),svU=()=>localStorage.setItem('u_on4',JSON.stringify(u));
-function tab(v){
-  ['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});
-  if(v==='trade')dr();
-}
+function tab(v){['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();}
 const openCoin=x=>{setC(x);tab('trade');};
 const setC=x=>{cur=x;lines=[];pts=[];['PULSE','NOVA','DOGEZ'].forEach(k=>document.getElementById('tb-'+k).classList.toggle('active',k===x));ui();};
 const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
@@ -161,7 +156,7 @@ function getC(){
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
 function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
 function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
-const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
+  const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
   const cy=(((ts-s.st)/DAY)%1460)/1460,mac=Math.sin(cy*Math.PI*2-.6)*.035;
   s.vol=Math.max(.0006,Math.min(.005,s.vol*(Math.random()<.08?1.5:.95)));
@@ -184,13 +179,12 @@ async function syncDB(){
     if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
   }catch(e){onl=0;document.getElementById('st').textContent='🟠 Офлайн-режим';step(Date.now());ui();}
 }
-}
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){svU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){svU();pushDB();}};
 function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');svU();pushDB();}
 const cv=document.getElementById('ch');
 cv.addEventListener('pointerdown',e=>{if(!drawM)return;const r=cv.getBoundingClientRect();pts.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});if(pts.length===2){lines.push(pts.slice());pts=[];dr();}});
 function dr(){
-  const x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=420;x.clearRect(0,0,cv.width,cv.height);
+  const x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=410;x.clearRect(0,0,cv.width,cv.height);
   const all=getC();if(!all.length)return;let mn=Math.min(...all.map(v=>v.l)),mx=Math.max(...all.map(v=>v.h));if(mx===mn){mx*=1.05;mn*=.95;}
   const pd=20,rPad=85,w=(cv.width-pd-rPad)/Math.max(all.length,12),y=v=>cv.height-pd-((v-mn)/(mx-mn))*(cv.height-pd*2);
   x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=2;
@@ -203,10 +197,9 @@ function dr(){
   x.strokeStyle='#fbbf24';x.lineWidth=3;lines.forEach(l=>{const a=l.at(0),b=l.at(1);x.beginPath();x.moveTo(a.x*cv.width,a.y*cv.height);x.lineTo(b.x*cv.width,b.y*cv.height);x.stroke();});
 }
 function ui(){
-const p=pr(cur),days=Math.floor((Date.now()-s.st)/DAY)+1,all=getC();
+  const p=pr(cur),days=Math.floor((Date.now()-s.st)/DAY)+1,all=getC();
   const tot=u.p+u.u.PULSE*pr('PULSE')+u.u.NOVA*pr('NOVA')+u.u.DOGEZ*pr('DOGEZ'),pnl=((tot-1e3)/10);
-  document.getElementById('uid').textContent=u.id;
-  document.getElementById('hNet').textContent=tot.toFixed(1);
+  document.getElementById('uid').textContent=u.id;document.getElementById('hNet').textContent=tot.toFixed(1);
   const hp=document.getElementById('hPnl');hp.textContent=(pnl>=0?'+':'')+pnl.toFixed(1)+'%';hp.className='badge '+(pnl>=0?'up':'down');
   document.getElementById('hDy').textContent=days;document.getElementById('hDm').textContent=dom();document.getElementById('hAi').textContent=alt();document.getElementById('hFg').textContent=s.fg;
   document.getElementById('mlist').innerHTML=['PULSE','NOVA','DOGEZ'].map(k=>{
@@ -225,3 +218,4 @@ syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
 </script>
 </body>
 </html>
+  
