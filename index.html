@@ -137,6 +137,32 @@ const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit
 const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
 const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
 const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
+function addBar(o,p,ts){<script>
+function getUsr(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg){tg.ready();tg.expand();const usr=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(usr)return{id:'tg_'+usr.id,nm:usr.username?'@'+usr.username:usr.first_name};}
+  const gid=localStorage.getItem('g_id')||(localStorage.setItem('g_id','g_'+Math.floor(1e5+Math.random()*899999)),localStorage.getItem('g_id'));
+  return{id:gid,nm:'Игрок_'+gid.slice(-3)};
+}
+let {id:UID,nm:UNAME}=getUsr();
+const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
+const DB=BASE+'market.json',UDB=()=>BASE+'users/'+UID+'.json';
+const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
+let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+let s={v:5,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,b:[{t:Math.floor(NOW/6e4)*6e4,o:10,h:10,l:10,c:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,b:[{t:Math.floor(NOW/6e4)*6e4,o:5,h:5,l:5,c:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,b:[{t:Math.floor(NOW/6e4)*6e4,o:1,h:1,l:1,c:1}]}}};
+let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1,loaded=0,uLoaded=0,lock=0;
+const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
+function tab(v){['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();}
+const openCoin=x=>{setC(x);tab('trade');};
+const setC=x=>{cur=x;lines=[];pts=[];['PULSE','NOVA','DOGEZ'].forEach(k=>document.getElementById('tb-'+k).classList.toggle('active',k===x));ui();};
+const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
+const tog=(k,b)=>{opt[k]=!opt[k];b.classList.toggle('on');dr();};
+const togDrw=b=>{drawM=!drawM;pts=[];b.classList.toggle('on');};
+const setP=(v,b)=>{u.pct=v;document.querySelectorAll('.pct').forEach(e=>e.classList.remove('active'));b.classList.add('active');};
+const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
+const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
+const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
 function addBar(o,p,ts){
   const m=Math.floor(ts/6e4)*6e4;if(!o.b)o.b=[];
   const last=o.b[o.b.length-1];
@@ -146,8 +172,9 @@ function addBar(o,p,ts){
 function getC(){
   const bs=s.m[cur].b||[];if(!bs.length)return[];
   if(tf===6e4)return bs.slice(-36);
-      const span=bs.length>1?(bs[bs.length-1].t-bs[0].t):6e4,st=tf>0?tf:Math.max(6e4,Math.ceil(span/(60*3e5))*3e5),mp=new Map();
-  bs.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={o:x.o,h:x.h,l:x.l,c:x.c};mp.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});
+  const span=bs.length>1?(bs[bs.length-1].t-bs[0].t):6e4;
+  const st=tf>0?tf:Math.max(6e4,Math.ceil(span/(60*3e5))*3e5),mp=new Map();
+  bs.forEach(x=>{const id=Math.floor(x.t/st);let c=mp.get(id);if(!c){c={t:x.t,o:x.o,h:x.h,l:x.l,c:x.c};mp.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});
   const res=[...mp.values()];return tf>0?res.slice(-36):res;
 }
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
@@ -160,12 +187,13 @@ function step(ts){
   const pR=pr('PULSE')/10,rev=(50-s.fg)/450,sent=s.mom+rev;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
     const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
-    const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0),altF=(x!=='PULSE'&&pR>1.2&&rel<.85&&s.fg>60)?.06:0;
+    const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0);
+    const altF=(x!=='PULSE'&&pR>.915&&rel<.92&&s.fg>52)?.07:0;
     const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
   });
 }
-  async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
 async function syncDB(){
   const nu=getUsr();if(nu.id!==UID){UID=nu.id;UNAME=nu.nm;uLoaded=0;}
@@ -175,8 +203,8 @@ async function syncDB(){
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
     if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
-        if((s.m.PULSE.b||[]).length<60){const curP={PULSE:pr('PULSE'),NOVA:pr('NOVA'),DOGEZ:pr('DOGEZ')};['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=META[k][3]*1e4;s.m[k].pC=1e4;s.m[k].b=[];});const t0=Math.max(s.st,NOW-3600*6000);for(let t=t0;t<NOW-6e4;t+=6e4)step(t);['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=curP[k]*1e4;s.m[k].pC=1e4;addBar(s.m[k],curP[k],NOW);});await pushDB();}
-        if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};uLoaded=1;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}await pushU();}}
+    if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};uLoaded=1;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}await pushU();}}
+    onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
     if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*15000);await pushDB();}else ui();
   }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc&&!uLoaded){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
@@ -230,8 +258,8 @@ function ui(){
   dr();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
+if(typeof tgS!=='undefined')tgS.onload=syncDB;
 syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
-  tgS.onload=syncDB;syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
 </script>
 </body>
 </html>
