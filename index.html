@@ -155,6 +155,7 @@ function step(ts){
     const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
   });
+  if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
 }
 async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
