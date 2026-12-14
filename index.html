@@ -130,7 +130,7 @@
   <button class="nb" id="nb-mine" onclick="tab('mine')">⛏ Майнинг</button>
 </div>
 <script>
-const DB='https://luzyyqipxntcgbzkdefk'+'.supabase.co/rest/v1/market?id=eq.1';
+const DB='https://pulsemarket-8f0e6-default-rtdb.firebaseio.com';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'+'eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1enl5cWlweG50Y2diemtkZWZrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4MDM5NTcsImV4cCI6MjA4MTM3OTk1N30.'+'tBHuq0y4Jdhd1CY_UV6Wf7trqowSdkKDB4dEIRBLOQ0';
 const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=representation'};
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
@@ -174,17 +174,16 @@ function step(ts){
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
   });
 }
-async function pushDB(){s.ls=Date.now();ui();if(!onl)return;try{await fetch(DB,{method:'PATCH',headers:HD,body:JSON.stringify({candles:s})});}catch(e){}}
+async function pushDB(){s.ls=Date.now();ui();if(!onl)return;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
 async function syncDB(){
   try{
-    const r=await fetch(DB+'&select=candles',{headers:HD}),d=await r.json();
-    if(d&&d[0]){
-      if(d[0].candles&&d[0].candles.v===4)s=d[0].candles;else await pushDB();
-      onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
-      const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
-      if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
-    }
-  }catch(e){onl=0;document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
+    const r=await fetch(DB),d=await r.json();
+    if(d&&d.v===4)s=d;else await pushDB();
+    onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
+    const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
+    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
+  }catch(e){onl=0;document.getElementById('st').textContent='🟠 Офлайн-режим';step(Date.now());ui();}
+}
 }
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){svU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){svU();pushDB();}};
 function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');svU();pushDB();}
