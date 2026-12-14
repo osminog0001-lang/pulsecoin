@@ -183,7 +183,7 @@ async function syncDB(){
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
     if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
-    if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};uLoaded=1;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}await pushU();}}
+         if((s.m.PULSE.b||[]).length<60){const curP={PULSE:pr('PULSE'),NOVA:pr('NOVA'),DOGEZ:pr('DOGEZ')};['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=META[k][3]*1e4;s.m[k].pC=1e4;s.m[k].b=[];});const t0=Math.max(s.st,NOW-3600*6000);for(let t=t0;t<NOW-6e4;t+=6e4)step(t);['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=curP[k]*1e4;s.m[k].pC=1e4;addBar(s.m[k],curP[k],NOW);});await pushDB();}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
     if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*15000);await pushDB();}else ui();
