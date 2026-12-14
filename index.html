@@ -159,7 +159,13 @@ function step(ts){
   if(Math.random()<.035)s.mom=(Math.random()-.48)*.22;else s.mom*=.985;
   const pR=pr('PULSE')/10,rev=(50-s.fg)/450,sent=s.mom+rev;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
-    async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+    const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
+    const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0),altF=(x!=='PULSE'&&pR>1.2&&rel<.85&&s.fg>60)?.06:0;
+    const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
+    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
+  });
+}
+  async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
 async function syncDB(){
   const nu=getUsr();if(nu.id!==UID){UID=nu.id;UNAME=nu.nm;uLoaded=0;}
