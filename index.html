@@ -199,7 +199,8 @@ function ui(){
   document.getElementById('fd').innerHTML=(s.fd||[]).map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
   dr();
 }
-  syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
+syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
 </script>
 </body>
 </html>
