@@ -116,28 +116,8 @@ canvas{width:100%;height:205px;display:block;border-radius:10px;background:#0709
   <button class="nb" id="nb-trade" onclick="tab('trade')"><span>📈</span>График</button>
   <button class="nb" id="nb-mine" onclick="tab('mine')"><span>⛏</span>Майнинг</button>
 </div>
-<script>
-function getUsr(){const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();const usr=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(usr)return{id:'tg_'+usr.id,nm:usr.username?'@'+usr.username:usr.first_name};}const gid=localStorage.getItem('g_id')||(localStorage.setItem('g_id','g_'+Math.floor(1e5+Math.random()*899999)),localStorage.getItem('g_id'));return{id:gid,nm:'Игрок_'+gid.slice(-3)};}
-let {id:UID,nm:UNAME}=getUsr();
-const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
-const DB=BASE+'market.json',UDB=()=>BASE+'users/'+UID+'.json';
-const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
-let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
-let s={v:5,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,b:[{t:Math.floor(NOW/6e4)*6e4,o:10,h:10,l:10,c:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,b:[{t:Math.floor(NOW/6e4)*6e4,o:5,h:5,l:5,c:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,b:[{t:Math.floor(NOW/6e4)*6e4,o:1,h:1,l:1,c:1}]}}};
-let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1,loaded=0,uLoaded=0,lock=0;
-const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
-function tab(v){['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();}
-const openCoin=x=>{setC(x);tab('trade');};
-const setC=x=>{cur=x;lines=[];pts=[];['PULSE','NOVA','DOGEZ'].forEach(k=>document.getElementById('tb-'+k).classList.toggle('active',k===x));ui();};
-const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
-const tog=(k,b)=>{opt[k]=!opt[k];b.classList.toggle('on');dr();};
-const togDrw=b=>{drawM=!drawM;pts=[];b.classList.toggle('on');};
-const setP=(v,b)=>{u.pct=v;document.querySelectorAll('.pct').forEach(e=>e.classList.remove('active'));b.classList.add('active');};
-const fmt=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const lg=(w,a,m,x,c,ts=Date.now())=>{s.fd.unshift({t:fmt(ts),w,a,m,x,c});if(s.fd.length>18)s.fd.pop();};
-const dom=()=>((s.m.PULSE.pP/(s.m.PULSE.pP+s.m.NOVA.pP+s.m.DOGEZ.pP))*100).toFixed(1)+'%';
-const alt=()=>Math.max(1,Math.min(99,Math.round(50+((pr('NOVA')/5+pr('DOGEZ'))/2-pr('PULSE')/10)*18)));
-function addBar(o,p,ts){<script>
+  <script>
+window.onerror=function(m,u,l){document.getElementById('st').textContent='🔴 Ошибка стр.'+l+': '+m;};
 function getUsr(){
   const tg=window.Telegram&&window.Telegram.WebApp;
   if(tg){tg.ready();tg.expand();const usr=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(usr)return{id:'tg_'+usr.id,nm:usr.username?'@'+usr.username:usr.first_name};}
@@ -263,3 +243,4 @@ syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){ste
 </script>
 </body>
 </html>
+    
