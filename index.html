@@ -196,7 +196,7 @@ function ui(){
   document.getElementById('rsi').textContent=calcRSI(all);document.getElementById('pts').textContent=u.p.toFixed(1);document.getElementById('lblC').textContent='Монет '+cur;document.getElementById('cns').textContent=u.u[cur].toFixed(2);document.getElementById('valC').textContent=(u.u[cur]*p).toFixed(1);
   document.getElementById('mn').textContent=Math.floor(s.mn);document.getElementById('rw').textContent=rw()+' PULSE';document.getElementById('hb').style.width=((s.mn%500)/5)+'%';
   const l=Math.max(0,5e3-(Date.now()-u.lm)),mb=document.getElementById('mb');mb.disabled=l>0;mb.textContent=l>0?'⏳ '+Math.ceil(l/1e3)+'с':'⛏ Майнить блок PULSE';
-  document.getElementById('fd').innerHTML=s.fd.map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
+  document.getElementById('fd').innerHTML=(s.fd||[]).map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
   dr();
 }
 syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
