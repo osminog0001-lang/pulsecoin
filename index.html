@@ -113,7 +113,7 @@ const UNAME=TGU?(TGU.username?'@'+TGU.username:TGU.first_name):'Игрок_'+UID
 const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
 const DB=BASE+'market.json',UDB=BASE+'users/'+UID+'.json';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
-  let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1,loaded=0;
 const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
@@ -136,7 +136,7 @@ function getC(){
 }
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
 function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
-function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
+function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;0}
   const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
   s.vol=Math.max(.0008,Math.min(.006,s.vol*(Math.random()<.08?1.6:.94)));
@@ -151,16 +151,17 @@ function step(ts){
 }
 async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
+async function syncDB(){
   try{
     const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB)]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
-            if(d&&d.v===4){s=d;s.fd=d.fd||[];loaded=1;}else{loaded=1;await pushDB();}
-        if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}
+    if(d&&d.v===4){s=d;s.fd=d.fd||[];loaded=1;}else{loaded=1;await pushDB();}
+    if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
-            const st=Math.min(1440,Math.floor((Date.now()-s.ls)/6e4));
-    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*6e4);await pushDB();}else ui();
-  }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u=loc;document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
+    const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
+    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*15000);await pushDB();}else ui();
+  }catch(e){onl=0;const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};document.getElementById('st').textContent='🟠 '+e.message;step(Date.now());ui();}
 }
 const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){pushU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){pushU();pushDB();}};
 function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');pushU();pushDB();}
@@ -194,12 +195,11 @@ function ui(){
   document.getElementById('rsi').textContent=calcRSI(all);document.getElementById('pts').textContent=u.p.toFixed(1);document.getElementById('lblC').textContent='Монет '+cur;document.getElementById('cns').textContent=u.u[cur].toFixed(2);document.getElementById('valC').textContent=(u.u[cur]*p).toFixed(1);
   document.getElementById('mn').textContent=Math.floor(s.mn);document.getElementById('rw').textContent=rw()+' PULSE';document.getElementById('hb').style.width=((s.mn%500)/5)+'%';
   const l=Math.max(0,5e3-(Date.now()-u.lm)),mb=document.getElementById('mb');mb.disabled=l>0;mb.textContent=l>0?'⏳ '+Math.ceil(l/1e3)+'с':'⛏ Майнить блок PULSE';
-  document.getElementById('fd').innerHTML=(s.fd||[]).map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
+  document.getElementById('fd').innerHTML=s.fd.map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
   dr();
 }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 syncDB();setInterval(syncDB,5000);setInterval(()=>{if(onl&&!document.hidden){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
 </script>
 </body>
 </html>
-  
