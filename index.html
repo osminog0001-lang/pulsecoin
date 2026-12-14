@@ -2,7 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PulseMarket Terminal</title>
+</script>document.write('<scr'+'ipt src="https:telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+  <title>PulseMarket Terminal</title>
 <style>
   :root{--bg:#07090e;--card:rgba(19,24,36,.88);--bdr:rgba(255,255,255,.08);--t:#f8fafc;--m:#64748b;--g:#10b981;--r:#ef4444;--a:#f59e0b;--bl:#38bdf8}
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -130,12 +131,17 @@
   <button class="nb" id="nb-mine" onclick="tab('mine')">⛏ Майнинг</button>
 </div>
 <script>
-const DB='https://pulsemarket-8f0e6-default-rtdb'+'https://firebaseio.com';
+const TG=window.Telegram&&window.Telegram.WebApp;if(TG){TG.ready();TG.expand();}
+const TGU=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;
+const UID=TGU?'tg_'+TGU.id:(localStorage.getItem('g_id')||(localStorage.setItem('g_id','g_'+Math.floor(1e5+Math.random()*899999)),localStorage.getItem('g_id')));
+const UNAME=TGU?(TGU.username?'@'+TGU.username:TGU.first_name):'Игрок_'+UID.slice(-3);
+const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
+const DB=BASE+'market.json',UDB=BASE+'users/'+UID+'.json';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
-let u=JSON.parse(localStorage.getItem('u_on4'))||{id:'Игрок_'+Math.floor(100+Math.random()*899),p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
+let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:4,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,tk:[{t:NOW,p:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,tk:[{t:NOW,p:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,tk:[{t:NOW,p:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1;
-const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3),svU=()=>localStorage.setItem('u_on4',JSON.stringify(u));
+const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
 function tab(v){['home','trade','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();}
 const openCoin=x=>{setC(x);tab('trade');};
 const setC=x=>{cur=x;lines=[];pts=[];['PULSE','NOVA','DOGEZ'].forEach(k=>document.getElementById('tb-'+k).classList.toggle('active',k===x));ui();};
@@ -156,44 +162,7 @@ function getC(){
 function calcRSI(all){if(all.length<3)return 50;let up=0,dn=0;all.slice(-14).forEach(c=>{if(c.c>=c.o)up+=c.c-c.o;else dn+=c.o-c.c;});return dn===0?95:Math.round(100-(100/(1+up/dn)));}
 function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP*o.pC,np=o.pP+amt,nc=k/np,g=o.pC-nc;o.pP=np;o.pC=nc;const p=pr(x);if(p>(o.hi||p))o.hi=p;if(isU){u.p-=amt;u.u[x]+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg+Math.min(3,amt/(o.pP*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'купил',g.toFixed(2),x,'var(--g)',ts);return 1;}
 function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));o.tk.push({t:ts,p});if(o.tk.length>2200)o.tk.shift();if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
-  const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
-function step(ts){
-  const cy=(((ts-s.st)/DAY)%1460)/1460,mac=Math.sin(cy*Math.PI*2-.6)*.035;
-  s.vol=Math.max(.0006,Math.min(.005,s.vol*(Math.random()<.08?1.5:.95)));
-  if(Math.random()<.02)s.mom=(Math.random()-.49)*.18;else s.mom*=.97;
-  const pR=pr('PULSE')/10,sent=mac+s.mom+(s.fg-50)/500;
-  ['PULSE','NOVA','DOGEZ'].forEach(x=>{
-    const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
-    const altF=(x!=='PULSE'&&pR>1.25&&rel<.85&&s.fg>62)?.06:0;
-    const fl=sent*ml+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
-    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
-  });
-}
-async function pushDB(){s.ls=Date.now();ui();if(!onl)return;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
-async function syncDB(){
-  try{
-    const r=await fetch(DB),d=await r.json();
-    if(d&&d.v===4)s=d;else await pushDB();
-    onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
-    const st=Math.min(600,Math.floor((Date.now()-s.ls)/3e5));
-    if(st>0){for(let i=1;i<=st;i++)step(s.ls+i*3e5);await pushDB();}else ui();
-  }catch(e){onl=0;document.getElementById('st').textContent='🟠 Офлайн-режим';step(Date.now());ui();}
-}
-const buy=()=>{if(exB(cur,u.p*u.pct,u.id,1)){svU();pushDB();}},sell=()=>{if(exS(cur,u.u[cur]*u.pct,u.id,1)){svU();pushDB();}};
-function mine(){if(Date.now()-u.lm<5e3)return;const r=rw();u.u.PULSE+=r;s.mn+=r;u.lm=Date.now();s.fg=Math.min(99,s.fg+1);lg(u.id,'намайнил',r,'PULSE','var(--a)');svU();pushDB();}
-const cv=document.getElementById('ch');
-cv.addEventListener('pointerdown',e=>{if(!drawM)return;const r=cv.getBoundingClientRect();pts.push({x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});if(pts.length===2){lines.push(pts.slice());pts=[];dr();}});
-function dr(){
-  const x=cv.getContext('2d');cv.width=cv.clientWidth*2;cv.height=410;x.clearRect(0,0,cv.width,cv.height);
-  const all=getC();if(!all.length)return;let mn=Math.min(...all.map(v=>v.l)),mx=Math.max(...all.map(v=>v.h));if(mx===mn){mx*=1.05;mn*=.95;}
-  const pd=20,rPad=85,w=(cv.width-pd-rPad)/Math.max(all.length,12),y=v=>cv.height-pd-((v-mn)/(mx-mn))*(cv.height-pd*2);
-  x.strokeStyle='rgba(255,255,255,.04)';x.lineWidth=2;
-  for(let i=0;i<=4;i++){const gy=pd+i*(cv.height-pd*2)/4;x.beginPath();x.moveTo(pd,gy);x.lineTo(cv.width-rPad,gy);x.stroke();}
-  if(opt.lvl){x.setLineDash([8,8]);x.strokeStyle='rgba(239,68,68,.5)';x.beginPath();x.moveTo(pd,y(mx));x.lineTo(cv.width-rPad,y(mx));x.stroke();x.strokeStyle='rgba(16,185,129,.5)';x.beginPath();x.moveTo(pd,y(mn));x.lineTo(cv.width-rPad,y(mn));x.stroke();x.setLineDash([]);}
-  all.forEach((v,i)=>{const cx=pd+i*w+w/2,up=v.c>=v.o;x.strokeStyle=x.fillStyle=up?'#10b981':'#ef4444';x.lineWidth=Math.max(2,Math.min(3,w*.15));x.beginPath();x.moveTo(cx,y(v.h));x.lineTo(cx,y(v.l));x.stroke();x.fillRect(cx-w*.32,y(Math.max(v.o,v.c)),w*.64,Math.max(4,Math.abs(y(v.o)-y(v.c))));});
-  if(opt.ema&&all.length>1){let ema=all.at(0).c;x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();all.forEach((v,i)=>{ema=v.c*.28+ema*.72;const cx=pd+i*w+w/2;i?x.lineTo(cx,y(ema)):x.moveTo(cx,y(ema));});x.stroke();}
-  const cp=pr(cur),cy=y(cp);x.setLineDash([4,4]);x.strokeStyle='#f59e0b';x.lineWidth=2;x.beginPath();x.moveTo(pd,cy);x.lineTo(cv.width-rPad,cy);x.stroke();x.setLineDash([]);
-  x.fillStyle='#f59e0b';x.fillRect(cv.width-rPad+4,cy-14,rPad-8,28);x.fillStyle='#000';x.font='bold 18px sans-serif';x.fillText(cp<1?cp.toFixed(3):cp.toFixed(2),cv.width-rPad+10,cy+6);
+x.fillStyle='#f59e0b';x.fillRect(cv.width-rPad+4,cy-14,rPad-8,28);x.fillStyle='#000';x.font='bold 18px sans-serif';x.fillText(cp<1?cp.toFixed(3):cp.toFixed(2),cv.width-rPad+10,cy+6);
   x.strokeStyle='#fbbf24';x.lineWidth=3;lines.forEach(l=>{const a=l.at(0),b=l.at(1);x.beginPath();x.moveTo(a.x*cv.width,a.y*cv.height);x.lineTo(b.x*cv.width,b.y*cv.height);x.stroke();});
 }
 function ui(){
@@ -218,4 +187,3 @@ syncDB();setInterval(syncDB,5000);setInterval(ui,1000);
 </script>
 </body>
 </html>
-  
