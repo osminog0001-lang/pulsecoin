@@ -117,12 +117,10 @@ canvas{width:100%;height:205px;display:block;border-radius:10px;background:#0709
   <button class="nb" id="nb-mine" onclick="tab('mine')"><span>⛏</span>Майнинг</button>
 </div>
 <script>
-const TG=window.Telegram&&window.Telegram.WebApp;if(TG){TG.ready();TG.expand();}
-const TGU=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user;
-const UID=TGU?'tg_'+TGU.id:(localStorage.getItem('g_id')||(localStorage.setItem('g_id','g_'+Math.floor(1e5+Math.random()*899999)),localStorage.getItem('g_id')));
-const UNAME=TGU?(TGU.username?'@'+TGU.username:TGU.first_name):'Игрок_'+UID.slice(-3);
+function getUsr(){const tg=window.Telegram&&window.Telegram.WebApp;if(tg){tg.ready();tg.expand();const usr=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(usr)return{id:'tg_'+usr.id,nm:usr.username?'@'+usr.username:usr.first_name};}const gid=localStorage.getItem('g_id')||(localStorage.setItem('g_id','g_'+Math.floor(1e5+Math.random()*899999)),localStorage.getItem('g_id'));return{id:gid,nm:'Игрок_'+gid.slice(-3)};}
+let {id:UID,nm:UNAME}=getUsr();
 const BASE='https://pulsemarket-8f0e6-default-rtdb.'+'fire'+'baseio'+'.com/';
-const DB=BASE+'market.json',UDB=BASE+'users/'+UID+'.json';
+const DB=BASE+'market.json',UDB=()=>BASE+'users/'+UID+'.json';
 const META={PULSE:['⚡','PULSE','Главный актив',10],NOVA:['💠','NOVA','Техно-альт',5],DOGEZ:['🚀','DOGEZ','Мем-токен',1]},NOW=Date.now(),DAY=864e5;
 let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:5,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,b:[{t:Math.floor(NOW/6e4)*6e4,o:10,h:10,l:10,c:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,b:[{t:Math.floor(NOW/6e4)*6e4,o:5,h:5,l:5,c:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,b:[{t:Math.floor(NOW/6e4)*6e4,o:1,h:1,l:1,c:1}]}}};
@@ -161,13 +159,13 @@ function step(ts){
   if(Math.random()<.035)s.mom=(Math.random()-.48)*.22;else s.mom*=.985;
   const pR=pr('PULSE')/10,rev=(50-s.fg)/450,sent=s.mom+rev;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
-    const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
-    const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0),altF=(x!=='PULSE'&&pR>1.2&&rel<.85&&s.fg>60)?.06:0;
-    const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
-    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
-  });
-}
-async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB,{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+    async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
+async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
+async function syncDB(){
+  const nu=getUsr();if(nu.id!==UID){UID=nu.id;UNAME=nu.nm;uLoaded=0;}
+  if(Date.now()<lock)return;
+  try{
+    const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB())]);
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
 async function syncDB(){
   if(Date.now()<lock)return;
@@ -176,6 +174,7 @@ async function syncDB(){
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
     if(d&&d.m){s={...s,...d,v:5,fd:d.fd||[]};['PULSE','NOVA','DOGEZ'].forEach(k=>{if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}});loaded=1;}else{loaded=1;await pushDB();}
+        if((s.m.PULSE.b||[]).length<60){const curP={PULSE:pr('PULSE'),NOVA:pr('NOVA'),DOGEZ:pr('DOGEZ')};['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=META[k][3]*1e4;s.m[k].pC=1e4;s.m[k].b=[];});const t0=Math.max(s.st,NOW-3600*6000);for(let t=t0;t<NOW-6e4;t+=6e4)step(t);['PULSE','NOVA','DOGEZ'].forEach(k=>{s.m[k].pP=curP[k]*1e4;s.m[k].pC=1e4;addBar(s.m[k],curP[k],NOW);});await pushDB();}
     if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc)u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};await pushU();}uLoaded=1;}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
     const st=Math.min(1440,Math.floor((Date.now()-s.ls)/15000));
