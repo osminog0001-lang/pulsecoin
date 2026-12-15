@@ -269,7 +269,7 @@ async function chkRef(){
   document.getElementById('invSt').textContent='🎉 Бонус +300 PTS по приглашению зачислен!';
 }
 async function loadTop(){
-  if(!onl)return;
+  if(!onl||!loaded)return;
   try{
     const r=await fetch(BASE+'users.json');if(!r.ok)return;
     const all=await r.json();if(!all)return;
