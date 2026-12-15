@@ -63,6 +63,12 @@ canvas{width:100%;height:205px;display:block;border-radius:10px;background:#0709
     <div id="mlist"></div>
     <button class="btn mine" onclick="tab('trade')">📈 Открыть терминал</button>
   </div>
+    <div class="card">
+    <div class="row" style="margin-bottom:8px"><b style="font-size:13px">🏆 ТОП-10 ТРЕЙДЕРОВ</b><span style="font-size:11px;color:var(--a)" id="myRk">Ты в рейтинге</span></div>
+    <div id="ldr" style="font-size:12px;color:var(--m)">Загрузка рейтинга...</div>
+    <button class="btn mine" style="margin-top:10px" onclick="inv()">🎁 Позвать друга (+300 PTS)</button>
+    <div id="invSt" style="font-size:11px;color:var(--g);text-align:center;margin-top:6px"></div>
+    </div>
 </div>
 <div id="v-trade" style="display:none">
   <div class="tabs">
@@ -241,9 +247,48 @@ function ui(){
   document.getElementById('fd').innerHTML=s.fd.map(f=>'<div><span><b>'+f.w+'</b> '+f.a+' <b style="color:'+f.c+'">'+f.m+' '+f.x+'</b></span><span>'+f.t+'</span></div>').join('');
   dr();
 }
+    async function inv(){
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const botLnk='https://t.'+'me/pulsemarket_sim_bot?startapp='+UID;
+  const lnk=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user)?botLnk:(location.origin+location.pathname+'?ref='+UID);
+  const txt='🚀 Залетай в PulseMarket — живая криптобиржа, где наши сделки двигают общий график! Бонус +300 PTS: '+lnk;
+  if(tg&&tg.openTelegramLink){tg.openTelegramLink('https://t.'+'me/share/url?url='+encodeURIComponent(botLnk)+'&text='+encodeURIComponent('🚀 Залетай в PulseMarket — общий рынок, свечи и бонус +300 PTS!'));}
+  else if(navigator.clipboard){await navigator.clipboard.writeText(txt);}
+  document.getElementById('invSt').textContent='✅ Ссылка готова! +300 PTS за каждого друга';
+}
+async function chkRef(){
+  if(u.refDone)return;
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  const pRef=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('ref');
+  if(!pRef||pRef===UID||(!pRef.startsWith('tg_')&&!pRef.startsWith('g_')))return;
+  u.p+=300;u.refDone=pRef;await pushU();
+  try{
+    const r=await fetch(BASE+'users/'+pRef+'.json');const f=r.ok?await r.json():null;
+    if(f&&typeof f.p==='number'){f.p+=300;await fetch(BASE+'users/'+pRef+'.json',{method:'PUT',body:JSON.stringify(f)});}
+  }catch(e){}
+  document.getElementById('invSt').textContent='🎉 Бонус +300 PTS по приглашению зачислен!';
+}
+async function loadTop(){
+  if(!onl)return;
+  try{
+    const r=await fetch(BASE+'users.json');if(!r.ok)return;
+    const all=await r.json();if(!all)return;
+    const list=Object.entries(all).map(([k,v])=>{
+      const uu=v.u||{};const net=(v.p||0)+(uu.PULSE||0)*pr('PULSE')+(uu.NOVA||0)*pr('NOVA')+(uu.DOGEZ||0)*pr('DOGEZ');
+      return{k,id:v.id||k,net};
+    }).filter(x=>x.net>0).sort((a,b)=>b.net-a.net);
+    const rk=list.findIndex(x=>x.k===UID)+1;
+    if(rk>0)document.getElementById('myRk').textContent='Твоё место: #'+rk+' из '+list.length;
+    document.getElementById('ldr').innerHTML=list.slice(0,10).map((x,i)=>{
+      const md=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
+      const me=x.k===UID?'color:var(--a);font-weight:700':'';
+      return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b);'+me+'"><span>'+md+' '+x.id+'</span><b>'+x.net.toFixed(1)+' PTS</b></div>';
+    }).join('');
+  }catch(e){}
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 if(typeof tgS!=='undefined')tgS.onload=syncDB;
-syncDB();setInterval(syncDB,4000);setInterval(()=>{if(onl&&loaded&&!document.hidden&&Date.now()-s.ls>=3800){step(Date.now());pushDB();}},4000);setInterval(ui,1000);
+syncDB();setInterval(syncDB,4000);setInterval(()=>{if(onl&&loaded&&!document.hidden&&Date.now()-s.ls>=3800){step(Date.now());pushDB();}},4000);setInterval(ui,1000); loadTop();setInterval(loadTop,15000);
 </script>
 </body>
 </html>
