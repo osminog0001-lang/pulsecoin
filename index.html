@@ -217,7 +217,7 @@ async function syncDB(){
       if(!loaded||isPrio||d.ls>=s.ls){s={...s,...d,v:5,fd:d.fd||[]};}
             ['PULSE','NOVA','DOGEZ'].forEach(k=>{
         if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(Date.now()/6e4)*6e4,o:p,h:p,l:p,c:p}];}
-        if(!s.m[k].h||!s.m[k].h.length){const hm=new Map();s.m[k].b.forEach(x=>{const id=Math.floor(x.t/36e5)*36e5;let c=hm.get(id);if(!c){c={t:id,o:x.o,h:x.h,l:x.l,c:x.c};hm.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});s.m[k].h=[...hm.values()];}
+                 if(!s.m[k].h||!s.m[k].h.length){const hm={};s.m[k].b.forEach(v=>{const id=Math.floor(v.t/36e5)*36e5;if(!hm[id])hm[id]={t:id,o:v.o,h:v.h,l:v.l,c:v.c};else{hm[id].c=v.c;hm[id].h=Math.max(hm[id].h,v.h);hm[id].l=Math.min(hm[id].l,v.l);}});s.m[k].h=Object.values(hm);}
             })
       loaded=1;
     }else if(!loaded){loaded=1;await pushDB();}
