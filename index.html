@@ -209,7 +209,7 @@ async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.n
 async function syncDB(){
   const nu=getUsr();if(nu.id!==UID){UID=nu.id;UNAME=nu.nm;uLoaded=0;}
   try{
-    const [rm,ru]=await Promise.all([fetch(DB),fetch(UDB())]);
+        const [rm,ru]=await Promise.all([fetch(DB+'?t='+Date.now(),{cache:'no-store'}),fetch(UDB()+'?t='+Date.now(),{cache:'no-store'})]);
     if(!rm.ok)throw new Error('HTTP '+rm.status);
     const d=await rm.json(),ud=ru.ok?await ru.json():null;
     const isPrio=d&&d.prio&&d.prio>Date.now()&&d.ls>(s.ls||0);
