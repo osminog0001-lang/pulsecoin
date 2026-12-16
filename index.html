@@ -217,7 +217,7 @@ async function syncDB(){
     if(d&&d.m){
       if(!loaded||isPrio||d.ls>=s.ls){s={...s,...d,v:5,fd:d.fd||[]};}
             ['PULSE','NOVA','DOGEZ'].forEach(k=>{
-        if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(NOW/6e4)*6e4,o:p,h:p,l:p,c:p}];}
+        if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(Date.now()/6e4)*6e4,o:p,h:p,l:p,c:p}];}
         if(!s.m[k].h||!s.m[k].h.length){const hm=new Map();s.m[k].b.forEach(x=>{const id=Math.floor(x.t/36e5)*36e5;let c=hm.get(id);if(!c){c={t:id,o:x.o,h:x.h,l:x.l,c:x.c};hm.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});s.m[k].h=[...hm.values()];}
       });
       loaded=1;
@@ -351,7 +351,7 @@ if(cvH){
 window.addEventListener('pointerup',()=>{hDrag=null;});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 if(typeof tgS!=='undefined')tgS.onload=syncDB;
-syncDB();setInterval(syncDB,2000);setInterval(()=>{if(onl&&loaded&&!document.hidden&&Date.now()-s.ls>=3800&&!(s.prio&&s.prio>Date.now())){step(Date.now());pushDB();}},4000);setInterval(ui,1000);loadTop();setInterval(loadTop,15000);
+syncDB().catch(e=>document.getElementById('st').textContent='🔴 '+e.message)
 </script>
 </body>
 </html>
