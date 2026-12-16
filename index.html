@@ -160,7 +160,7 @@ let u={id:UNAME,p:1e3,u:{PULSE:0,NOVA:0,DOGEZ:0},lm:0,pct:.5};
 let s={v:5,st:NOW,ls:NOW,mn:0,fg:50,mom:0,vol:.0015,fd:[],m:{PULSE:{pP:1e5,pC:1e4,hi:10,lo:10,b:[{t:Math.floor(NOW/6e4)*6e4,o:10,h:10,l:10,c:10}]},NOVA:{pP:5e4,pC:1e4,hi:5,lo:5,b:[{t:Math.floor(NOW/6e4)*6e4,o:5,h:5,l:5,c:5}]},DOGEZ:{pP:1e4,pC:1e4,hi:1,lo:1,b:[{t:Math.floor(NOW/6e4)*6e4,o:1,h:1,l:1,c:1}]}}};
 let cur='PULSE',tf=6e4,opt={ema:1,lvl:1},drawM=0,pts=[],lines=[],onl=1,loaded=0,uLoaded=0,lock=0;
 const pr=x=>s.m[x].pP/s.m[x].pC,rw=()=>+(10/Math.pow(2,Math.floor(s.mn/500))).toFixed(3);
-function tab(v){['home','trade','host, 'mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();if(v==='hist')drH();}
+function tab(v){['home','trade','hist','mine'].forEach(k=>{document.getElementById('v-'+k).style.display=k===v?'block':'none';document.getElementById('nb-'+k).classList.toggle('active',k===v);});if(v==='trade')dr();if(v==='hist')drH();}
 const openCoin=x=>{setC(x);tab('trade');};
 const setC=x=>{cur=x;lines=[];pts=[];['PULSE','NOVA','DOGEZ'].forEach(k=>document.getElementById('tb-'+k).classList.toggle('active',k===x));ui();};
 const setTF=(m,b)=>{tf=m;lines=[];pts=[];document.querySelectorAll('.tf').forEach(e=>e.classList.remove('active'));b.classList.add('active');dr();};
