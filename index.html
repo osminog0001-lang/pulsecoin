@@ -343,11 +343,11 @@ function drH(){
   x.fillStyle='#000';x.font='bold 16px sans-serif';x.textAlign='left';x.fillText(lc.c.toFixed(hCur==='DOGEZ'?4:2),cvH.width-rPad+12,ly+6);
 }
 const cvH=document.getElementById('hch');
-cvH.addEventListener('pointerdown',e=>{hDrag=e.clientX;});
-cvH.addEventListener('pointermove',e=>{
-  if(hDrag===null)return;const dx=e.clientX-hDrag;
-  if(Math.abs(dx)>12){hPan+=Math.round(dx/12);hDrag=e.clientX;drH();}
-});
+if(cvH){
+  cvH.addEventListener('pointerdown',e=>{hDrag=e.clientX;});
+  cvH.addEventListener('pointermove',e=>{if(hDrag===null)return;const dx=e.clientX-hDrag;if(Math.abs(dx)>12){hPan+=Math.round(dx/12);hDrag=e.clientX;drH();}});
+  window.addEventListener('pointerup',()=>{hDrag=null;});
+}
 window.addEventListener('pointerup',()=>{hDrag=null;});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 if(typeof tgS!=='undefined')tgS.onload=syncDB;
