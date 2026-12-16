@@ -202,7 +202,6 @@ function step(ts){
     const altF=(x!=='PULSE'&&pR>.915&&rel<.92&&s.fg>52)?.07:0;
     const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
-  });
 }
 async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
@@ -219,7 +218,7 @@ async function syncDB(){
             ['PULSE','NOVA','DOGEZ'].forEach(k=>{
         if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(Date.now()/6e4)*6e4,o:p,h:p,l:p,c:p}];}
         if(!s.m[k].h||!s.m[k].h.length){const hm=new Map();s.m[k].b.forEach(x=>{const id=Math.floor(x.t/36e5)*36e5;let c=hm.get(id);if(!c){c={t:id,o:x.o,h:x.h,l:x.l,c:x.c};hm.set(id,c);}else{c.c=x.c;if(x.h>c.h)c.h=x.h;if(x.l<c.l)c.l=x.l;}});s.m[k].h=[...hm.values()];}
-      });
+            };
       loaded=1;
     }else if(!loaded){loaded=1;await pushDB();}
     if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};uLoaded=1;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}await pushU();}}
