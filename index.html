@@ -198,7 +198,7 @@ function step(ts){
   if(Math.random()<.035)s.mom=(Math.random()-.48)*.22;else s.mom*=.985;
   const pR=pr('PULSE')/10,rev=(50-s.fg)/450,sent=s.mom+rev;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
-    const o=s.m[x],p=pr(x),bs=META[x][3],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
+    const o=s.m[x],p=pr(x),bs=META[x][2],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
     const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0);
     const altF=(x!=='PULSE'&&pR>.915&&rel<.92&&s.fg>52)?.07:0;
     const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
@@ -351,7 +351,7 @@ if(cvH){
 window.addEventListener('pointerup',()=>{hDrag=null;});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncDB();});
 if(typeof tgS!=='undefined')tgS.onload=syncDB;
-syncDB().catch(e=>document.getElementById('st').textContent='🔴 '+e.message)
+syncDB();setInterval(syncDB,2000);setInterval(()=>{if(onl&&loaded&&Date.now()-(s.ls||0)>=2500&&!(s.prio&&s.prio>Date.now())){step(Date.now());pushDB();}},3000);setInterval(ui,1000);loadTop();setInterval(loadTop,15000);
 </script>
 </body>
 </html>
