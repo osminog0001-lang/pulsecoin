@@ -194,20 +194,20 @@ function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP
 function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));addBar(o,p,ts);if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
 const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
-  s.vol=Math.max(.001,Math.min(.008,s.vol*(Math.random()<.1?1.7:.94)));
+  s.vol=Math.max(.0008,Math.min(.005,s.vol*(Math.random()<.08?1.5:.94)));
   if(!s.cyc||ts>(s.cycEnd||0)){
-    const modes=[['bull',.16,18e5],['alt',.14,15e5],['crab',0,12e5],['bear',-.13,15e5]];
-    const pick=pr('PULSE')<3?modes[0]:(pr('PULSE')>8&&parseFloat(dom())>65?modes[1]:modes[Math.floor(Math.random()*modes.length)]);
+    const modes=[['bull',.12,18e5],['alt',.10,15e5],['crab',0,12e5],['bear',-.11,15e5]];
+    const pick=pr('PULSE')<4?modes[0]:(pr('PULSE')>8&&parseFloat(dom())>62?modes[1]:modes[Math.floor(Math.random()*modes.length)]);
     s.cyc=pick[0];s.mom=pick[1];s.cycEnd=ts+pick[2];
   }
-  const prR=pr('PULSE')/10,rev=(50-s.fg)/500;
+  const prR=pr('PULSE')/10,rev=(50-s.fg)/400;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
     const o=s.m[x],p=pr(x),bs=META[x][2];
-    if(o.pP<bs*3000)o.pP*=1.003;
-    const m1=s.cyc==='alt'?(x==='PULSE'?0.3:x==='NOVA'?1.8:2.4):(x==='PULSE'?1.2:x==='NOVA'?1.35:1.7);
-    const valF=(p<bs*.55?.14:p>bs*2.2?-.12:0);
-    const altF=(s.cyc==='alt'&&x!=='PULSE')?.12:0;
-    const fl=(s.mom+rev)*m1+valF+altF,w=Math.random()<.08,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=o.pP*s.vol*(w?4.5:1)*(Math.random()+.5);
+    const m1=s.cyc==='alt'?(x==='PULSE'?0.4:x==='NOVA'?1.5:1.9):(x==='PULSE'?1.1:x==='NOVA'?1.25:1.5);
+    const valF=(p<bs*.6?.14:p>bs*2.0?-.16:0);
+    const altF=(s.cyc==='alt'&&x!=='PULSE')?.08:0;
+    const fl=Math.max(-.35,Math.min(.35,(s.mom+rev)*m1+valF+altF));
+    const w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=Math.min(.04,s.vol*(w?3:1)*(Math.random()+.5));
     if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
   });
 }
@@ -227,7 +227,8 @@ async function syncDB(){
         if(!s.m[k].b||!s.m[k].b.length){const p=pr(k);s.m[k].b=[{t:Math.floor(Date.now()/6e4)*6e4,o:p,h:p,l:p,c:p}];}
                  if(!s.m[k].h||!s.m[k].h.length){const hm={};s.m[k].b.forEach(v=>{const id=Math.floor(v.t/36e5)*36e5;if(!hm[id])hm[id]={t:id,o:v.o,h:v.h,l:v.l,c:v.c};else{hm[id].c=v.c;hm[id].h=Math.max(hm[id].h,v.h);hm[id].l=Math.min(hm[id].l,v.l);}});s.m[k].h=Object.values(hm);}
             })
-      loaded=1;
+            ['PULSE','NOVA','DOGEZ'].forEach(k=>{const bs=META[k][2];if(!isFinite(pr(k))||pr(k)>bs*25||pr(k)<bs*.04){s.m[k].pP=bs*1e4;s.m[k].pC=1e4;s.m[k].hi=bs;s.m[k].lo=bs;}});
+loaded=1;
     }else if(!loaded){loaded=1;await pushDB();}
     if(!uLoaded){if(ud&&typeof ud.p==='number'){u={...u,...ud,id:UNAME,u:{PULSE:0,NOVA:0,DOGEZ:0,...(ud.u||{})}};uLoaded=1;}else{const loc=JSON.parse(localStorage.getItem('u_'+UID));if(loc){u={...u,...loc,u:{PULSE:0,NOVA:0,DOGEZ:0,...(loc.u||{})}};uLoaded=1;}await pushU();}}
     onl=1;document.getElementById('st').textContent='🟢 Общий рынок онлайн';
