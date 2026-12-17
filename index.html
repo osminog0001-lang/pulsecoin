@@ -194,15 +194,22 @@ function exB(x,amt,w,isU,ts=Date.now()){if(amt<.5)return 0;const o=s.m[x],k=o.pP
 function exS(x,cns,w,isU,ts=Date.now()){if(cns<.001)return 0;const o=s.m[x],k=o.pP*o.pC,nc=o.pC+cns,np=k/nc,g=o.pP-np;o.pP=np;o.pC=nc;const p=pr(x);if(p<(o.lo||p))o.lo=p;if(isU){u.u[x]-=cns;u.p+=g;}s.fg=Math.min(99,Math.max(1,Math.round(s.fg-Math.min(3,cns/(o.pC*.25)))));addBar(o,p,ts);if(isU||x===cur)lg(w,'продал',cns.toFixed(2),x,'var(--r)',ts);return 1;}
 const bots=['Whale_X','PulseLord','HODLer','MoonBoy','BearTrap'];
 function step(ts){
-  s.vol=Math.max(.0008,Math.min(.006,s.vol*(Math.random()<.08?1.6:.94)));
-  if(Math.random()<.035)s.mom=(Math.random()-.48)*.22;else s.mom*=.985;
-  const pR=pr('PULSE')/10,rev=(50-s.fg)/450,sent=s.mom+rev;
+  s.vol=Math.max(.001,Math.min(.008,s.vol*(Math.random()<.1?1.7:.94)));
+  if(!s.cyc||ts>(s.cycEnd||0)){
+    const modes=[['bull',.16,18e5],['alt',.14,15e5],['crab',0,12e5],['bear',-.13,15e5]];
+    const pick=pr('PULSE')<3?modes[0]:(pr('PULSE')>8&&parseFloat(dom())>65?modes[1]:modes[Math.floor(Math.random()*modes.length)]);
+    s.cyc=pick[0];s.mom=pick[1];s.cycEnd=ts+pick[2];
+  }
+  const prR=pr('PULSE')/10,rev=(50-s.fg)/500;
   ['PULSE','NOVA','DOGEZ'].forEach(x=>{
-    const o=s.m[x],p=pr(x),bs=META[x][2],rel=(p/bs)/pR,ml=x==='PULSE'?1:x==='NOVA'?1.35:1.8;
-    const valF=(p<bs*.65?.05:p>bs*2.5?-.05:0);
-    const altF=(x!=='PULSE'&&pR>.915&&rel<.92&&s.fg>52)?.07:0;
-    const fl=sent*ml+valF+altF,w=Math.random()<.05,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=w?s.vol*5:s.vol;
-    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);});
+    const o=s.m[x],p=pr(x),bs=META[x][2];
+    if(o.pP<bs*3000)o.pP*=1.003;
+    const m1=s.cyc==='alt'?(x==='PULSE'?0.3:x==='NOVA'?1.8:2.4):(x==='PULSE'?1.2:x==='NOVA'?1.35:1.7);
+    const valF=(p<bs*.55?.14:p>bs*2.2?-.12:0);
+    const altF=(s.cyc==='alt'&&x!=='PULSE')?.12:0;
+    const fl=(s.mom+rev)*m1+valF+altF,w=Math.random()<.08,b=(Math.random()+fl)>.5,n=bots[Math.floor(Math.random()*bots.length)],sz=o.pP*s.vol*(w?4.5:1)*(Math.random()+.5);
+    if(b)exB(x,o.pP*sz,w?'🐋 '+n:n,0,ts);else exS(x,o.pC*sz,w?'🐋 '+n:n,0,ts);
+  });
 }
 async function pushU(){localStorage.setItem('u_'+UID,JSON.stringify(u));if(!onl)return;try{await fetch(UDB(),{method:'PUT',body:JSON.stringify(u)});}catch(e){}}
 async function pushDB(){s.ls=Date.now();ui();if(!onl||!loaded)return;lock=Date.now()+4500;try{await fetch(DB,{method:'PUT',body:JSON.stringify(s)});}catch(e){}}
